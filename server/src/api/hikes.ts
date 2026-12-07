@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import type { ResultSetHeader, RowDataPacket } from 'mysql2';
+import type { PoolConnection } from 'mysql2/promise';
 import { currentUser, requireAuth } from '../auth.ts';
 import { pool } from '../db/pool.ts';
 import { HIKE_SELECT, toHike } from '../hike-query.ts';
@@ -55,7 +56,9 @@ hikesRouter.get('/', async (req, res) => {
 
 // GET /api/hikes/mountains  -> mountains that have routes (for the search filters)
 hikesRouter.get('/mountains', async (_req, res) => {
-  const [rows] = await pool.query<RowDataPacket[]>('SELECT DISTINCT mountain FROM routes ORDER BY mountain');
+  const [rows] = await pool.query<RowDataPacket[]>(
+    'SELECT DISTINCT mountain FROM routes ORDER BY mountain',
+  );
   res.json(rows.map((row) => row['mountain']));
 });
 
@@ -78,7 +81,9 @@ hikesRouter.get('/:id', async (req, res) => {
   res.json({
     ...hike,
     guide: { ...hike.guide, ...guide[0] },
-    dates: dates.map(toHike).map((d) => ({ id: d.id, date: d.date, priceDt: d.priceDt, spotsLeft: d.spotsLeft })),
+    dates: dates
+      .map(toHike)
+      .map((d) => ({ id: d.id, date: d.date, priceDt: d.priceDt, spotsLeft: d.spotsLeft })),
   });
 });
 
@@ -93,18 +98,99 @@ hikesRouter.post('/', requireAuth('guide'), async (req, res) => {
 
   const [[check]] = await pool.query<RowDataPacket[]>('SELECT ? < CURDATE() AS past', [date]);
   if (check?.['past']) throw new HttpError(400, 'The date must be today or later.');
-  const [route] = await pool.query<RowDataPacket[]>('SELECT id FROM routes WHERE id = ? AND guide_id = ?', [
-    routeId,
-    guide.id,
-  ]);
+  const [route] = await pool.query<RowDataPacket[]>(
+    'SELECT id FROM routes WHERE id = ? AND guide_id = ?',
+    [routeId, guide.id],
+  );
   if (!route[0]) throw new HttpError(404, 'Route not found in your routes.');
 
   const [result] = await pool.query<ResultSetHeader>(
     'INSERT INTO hikes (route_id, date, price_dt, spots, meeting_point) VALUES (?, ?, ?, ?, ?)',
     [routeId, date, priceDt, Math.floor(spots), meetingPoint],
   );
-  const [rows] = await pool.query<RowDataPacket[]>(`${HIKE_SELECT} WHERE h.id = ?`, [result.insertId]);
+  const [rows] = await pool.query<RowDataPacket[]>(`${HIKE_SELECT} WHERE h.id = ?`, [
+    result.insertId,
+  ]);
   res.status(201).json(toHike(rows[0]!));
+});
+
+/**
+ * Locks one of the guide's upcoming open hikes inside a transaction and returns how many
+ * spots are booked on it. Same lock as POST /api/bookings, so a booking and an edit never cross.
+ */
+async function lockOwnUpcomingHike(conn: PoolConnection, hikeId: number, guideId: number) {
+  const [rows] = await conn.query<RowDataPacket[]>(
+    `SELECT h.status, h.date < CURDATE() AS isPast FROM hikes h JOIN routes r ON r.id = h.route_id
+     WHERE h.id = ? AND r.guide_id = ? FOR UPDATE`,
+    [hikeId, guideId],
+  );
+  const hike = rows[0];
+  if (!hike) throw new HttpError(404, 'Hike not found in your hikes.');
+  if (hike['status'] !== 'open' || hike['isPast']) {
+    throw new HttpError(409, 'Only upcoming hikes that are still open can be changed.');
+  }
+  const [[taken]] = await conn.query<RowDataPacket[]>(
+    "SELECT COALESCE(SUM(spots), 0) AS booked FROM bookings WHERE hike_id = ? AND status = 'confirmed'",
+    [hikeId],
+  );
+  return Number(taken!['booked']);
+}
+
+/** Runs fn in a transaction: commit if it returns, rollback if it throws. */
+async function inTransaction<T>(fn: (conn: PoolConnection) => Promise<T>): Promise<T> {
+  const conn = await pool.getConnection();
+  try {
+    await conn.beginTransaction();
+    const result = await fn(conn);
+    await conn.commit();
+    return result;
+  } catch (error) {
+    await conn.rollback();
+    throw error;
+  } finally {
+    conn.release();
+  }
+}
+
+// PATCH /api/hikes/:id  (guide who owns it)  { date, priceDt, spots, meetingPoint }
+// The route cannot change (hikers booked that trail). Spots cannot go below the spots already booked.
+hikesRouter.patch('/:id', requireAuth('guide'), async (req, res) => {
+  const id = requireId(req.params.id);
+  const date = requireDate(req.body?.date, 'Date');
+  const priceDt = requireNumber(req.body?.priceDt, 'Price', 1, 1000);
+  const spots = Math.floor(requireNumber(req.body?.spots, 'Spots', 1, 30));
+  const meetingPoint = requireText(req.body?.meetingPoint, 'Meeting point', 3, 160);
+
+  await inTransaction(async (conn) => {
+    const booked = await lockOwnUpcomingHike(conn, id, currentUser(res).id);
+    if (spots < booked) {
+      throw new HttpError(409, `${booked} spots are already booked: spots cannot be lower.`);
+    }
+    const [[check]] = await conn.query<RowDataPacket[]>('SELECT ? < CURDATE() AS past', [date]);
+    if (check?.['past']) throw new HttpError(400, 'The date must be today or later.');
+    await conn.query(
+      'UPDATE hikes SET date = ?, price_dt = ?, spots = ?, meeting_point = ? WHERE id = ?',
+      [date, priceDt, spots, meetingPoint, id],
+    );
+  });
+
+  const [rows] = await pool.query<RowDataPacket[]>(`${HIKE_SELECT} WHERE h.id = ?`, [id]);
+  res.json(toHike(rows[0]!));
+});
+
+// PATCH /api/hikes/:id/cancel  (guide who owns it)  -> the hike and all its bookings are cancelled
+hikesRouter.patch('/:id/cancel', requireAuth('guide'), async (req, res) => {
+  const id = requireId(req.params.id);
+  const cancelledBookings = await inTransaction(async (conn) => {
+    await lockOwnUpcomingHike(conn, id, currentUser(res).id);
+    await conn.query("UPDATE hikes SET status = 'cancelled' WHERE id = ?", [id]);
+    const [result] = await conn.query<ResultSetHeader>(
+      "UPDATE bookings SET status = 'cancelled' WHERE hike_id = ? AND status = 'confirmed'",
+      [id],
+    );
+    return result.affectedRows;
+  });
+  res.json({ id, status: 'cancelled', cancelledBookings });
 });
 
 // GET /api/hikes/:id/participants  (guide who owns the hike)

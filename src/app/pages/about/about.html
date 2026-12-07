@@ -1,10 +1,18 @@
 <section class="hero">
-  <img class="hero__photo" [src]="heroPhoto" alt="" fetchpriority="high" />
+  <img
+    class="hero__photo"
+    [src]="heroPhoto"
+    [attr.srcset]="heroSrcset"
+    sizes="100vw"
+    alt=""
+    fetchpriority="high"
+  />
   <div class="container hero__content">
     <p class="eyebrow hero__eyebrow">About us</p>
     <h1>“Jbalna” means “our mountains”.</h1>
     <p class="lead hero__lead">
-      Tunisia has wild ridges, pine and oak forests and summits close to 1,300 m, yet hiking here still runs on Facebook groups and word of mouth. Jbalna gives the mountains one meeting point.
+      Tunisia has wild ridges, pine and oak forests and summits close to 1,300 m, yet hiking here
+      still runs on Facebook groups and word of mouth. Jbalna gives the mountains one meeting point.
     </p>
   </div>
 </section>
@@ -15,11 +23,17 @@
     <ul class="card-grid">
       <li class="panel">
         <h3>Scattered information</h3>
-        <p>Hikes are shared in chats and groups, with no reliable sheet: distance, elevation, difficulty.</p>
+        <p>
+          Hikes are shared in chats and groups, with no reliable sheet: distance, elevation,
+          difficulty.
+        </p>
       </li>
       <li class="panel">
         <h3>Uncertain safety</h3>
-        <p>Going alone on Djebel Ressas or Djebel Serj means risks with the route, the terrain and the weather.</p>
+        <p>
+          Going alone on Djebel Ressas or Djebel Serj means risks with the route, the terrain and
+          the weather.
+        </p>
       </li>
       <li class="panel">
         <h3>Invisible guides</h3>
@@ -31,7 +45,8 @@
   <section class="ours" aria-labelledby="ours-title">
     <h2 id="ours-title" class="section-title">It started with our own hikes</h2>
     <p class="ours__lead">
-      We are hikers first. The photos on this site were taken by us and our friends on Zaghouan, Ressas, Serj and Bargou, the four mountains Jbalna starts with.
+      We are hikers first. The photos on this site were taken by us and our friends on Zaghouan,
+      Ressas, Serj and Bargou, the four mountains Jbalna starts with.
     </p>
     <ul class="ours__grid">
       @for (p of photos; track p.src) {
@@ -48,12 +63,18 @@
   <section class="two" aria-label="For hikers and for guides">
     <div class="panel two__card">
       <h2>For hikers</h2>
-      <p>Find a hike at your level, see the date, price and difficulty, and book in a few clicks with a guide other hikers recommend.</p>
+      <p>
+        Find a hike at your level, see the date, price and difficulty, and book in a few clicks with
+        a guide other hikers recommend.
+      </p>
       <a class="btn btn--primary" routerLink="/explore">Explore hikes</a>
     </div>
     <div class="panel two__card two__card--dark">
       <h2>For guides</h2>
-      <p>Publish your routes and dates, fill your spots, and build your reputation with the reviews of your hikers.</p>
+      <p>
+        Publish your routes and dates, fill your spots, and build your reputation with the reviews
+        of your hikers.
+      </p>
       <a class="btn btn--primary" routerLink="/become-a-guide">Become a guide</a>
     </div>
   </section>
@@ -66,6 +87,8 @@
         <p>{{ item.a }}</p>
       </details>
     }
-    <p class="faq__more">Another question? <a class="link-arrow" routerLink="/contact">Contact us →</a></p>
+    <p class="faq__more">
+      Another question? <a class="link-arrow" routerLink="/contact">Contact us →</a>
+    </p>
   </section>
 </div>

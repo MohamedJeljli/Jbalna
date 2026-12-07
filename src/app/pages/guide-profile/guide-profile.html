@@ -53,9 +53,14 @@
         <ul class="reviews">
           @for (review of g.reviews; track review.id) {
             <li class="panel review">
-              <p class="review__stars" [attr.aria-label]="review.rating + ' out of 5'">{{ stars(review.rating) }}</p>
+              <p class="review__stars" [attr.aria-label]="review.rating + ' out of 5'">
+                {{ stars(review.rating) }}
+              </p>
               <blockquote>“{{ review.comment }}”</blockquote>
-              <p class="review__by">{{ review.hikerName }} · {{ review.routeTitle }} · {{ review.createdAt | date: 'MMM y' }}</p>
+              <p class="review__by">
+                {{ review.hikerName }} · {{ review.routeTitle }} ·
+                {{ review.createdAt | date: 'MMM y' }}
+              </p>
             </li>
           }
         </ul>

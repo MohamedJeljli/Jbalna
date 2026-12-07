@@ -2,7 +2,7 @@
 
 Jbalna ("our mountains" in Tunisian derja) is a website where hikers can find and book a local mountain guide in Tunisia. Guides post their routes and the dates of their hikes, hikers search, book a spot and leave a review after the hike.
 
-This is our work for Objective 3 of the Projet Web course at SUP'COM (2025/2026).
+This is our work for Objectives 3 and 4 of the Projet Web course at SUP'COM (2025/2026).
 
 Group 1: Mahmoud Chtourou and Mohamed Jeljli
 Supervisor: Dr. Maroua Nouioua
@@ -30,9 +30,11 @@ We did not use a UI library. The styles are written by hand in SCSS to match the
 - Guides (`/guides`) and guide profile (`/guides/:id`): list of guides with a language filter, then bio, upcoming hikes and reviews
 - Sign up and log in (`/signup`, `/login`): the user picks a role, hiker or guide
 - My bookings (`/my-bookings`, hikers only): upcoming bookings with cancel, past hikes with "Leave a review"
-- Guide dashboard (`/dashboard`, guides only): numbers, upcoming hikes with the list of participants, create a route, publish a hike
+- Guide dashboard (`/dashboard`, guides only): numbers, upcoming hikes with the list of participants, create a route, publish, edit or cancel a hike (cancelling also cancels its bookings, and hikers see "Cancelled by the guide")
+- Community (`/community`): everyone can read; logged-in hikers, guides and admins write posts and reply to them. Authors delete their own messages, the admin can delete any.
 - About and FAQ (`/about`)
 - Contact (`/contact`): the messages are saved in the database
+- Admin space (`/admin`, admins only): numbers, verify or un-verify guides, read the contact messages
 
 Other things we took care of:
 
@@ -41,8 +43,6 @@ Other things we took care of:
 - Every form field has a label, the site can be used with the keyboard, and the colours respect the contrast from our charter
 - Pages are lazy-loaded, except the home page
 - The photos are ours, taken during our hikes on the four mountains. A route on a mountain we have no photo of yet gets a drawn illustration instead.
-
-The admin space from our sitemap is not done yet.
 
 ## How to run it
 
@@ -86,8 +86,28 @@ The password is `jbalna123` for all of them.
 - Guide: `amira@jbalna.tn` (has routes, hikes and reviews)
 - Other hikers: `lina@jbalna.tn`, `tom@jbalna.tn`
 - Other guides: `karim@jbalna.tn`, `yosra@jbalna.tn`
+- Admin: `admin@jbalna.tn`
 
-There are two buttons on the login page that fill in the hiker and guide accounts.
+There are buttons on the login page that fill in the hiker, guide and admin accounts.
+
+## Tests
+
+The API has end-to-end tests (Node's built-in test runner, no extra package). They change the demo data, so reset it first:
+
+```bash
+npm run db:setup
+npm run api          # in another terminal
+npm --prefix server test
+```
+
+## Code style
+
+The code is formatted with Prettier (`.prettierrc`):
+
+```bash
+npm run format        # format every file
+npm run format:check  # only check, changes nothing
+```
 
 ## Folders
 
@@ -112,6 +132,8 @@ server/src/db/     the SQL schema and the script that fills the database
 | GET | `/api/hikes/mountains` | everyone | mountains for the filter |
 | GET | `/api/hikes/:id` | everyone | one hike |
 | POST | `/api/hikes` | guide | publish a hike |
+| PATCH | `/api/hikes/:id` | guide (owner) | change date, price, spots, meeting point |
+| PATCH | `/api/hikes/:id/cancel` | guide (owner) | cancel the hike and its bookings |
 | GET | `/api/hikes/:id/participants` | guide | hikers booked on the hike |
 | GET | `/api/routes/mine` | guide | my routes |
 | POST | `/api/routes` | guide | create a route |
@@ -123,10 +145,15 @@ server/src/db/     the SQL schema and the script that fills the database
 | PATCH | `/api/bookings/:id/cancel` | hiker | cancel a booking |
 | POST | `/api/bookings/:id/review` | hiker | review the guide |
 | POST | `/api/contact` | everyone | send a message |
+| GET | `/api/community` | everyone | latest posts with their replies |
+| POST | `/api/community` | logged in | write a post, or a reply (`parentId`) |
+| DELETE | `/api/community/:id` | author or admin | delete a post or reply |
+| GET | `/api/admin/overview` | admin | numbers, guides, contact messages |
+| PATCH | `/api/admin/guides/:id` | admin | verify a guide or remove the badge |
 
 ## What is left to do
 
-- Admin space (verify the guides, manage users)
+- Admin: manage hiker accounts (block, delete)
 - Map of the trails with Leaflet
 - French and Arabic versions (the switch is already in the footer)
 - Favourites and messages between hikers and guides

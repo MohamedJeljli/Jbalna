@@ -3,7 +3,10 @@
     <div>
       <p class="eyebrow">Guides</p>
       <h1>Hike with people who know the mountain</h1>
-      <p class="lead">Local guides publish their trails and dates on Jbalna. Verified guides have had their experience and certifications checked by our team.</p>
+      <p class="lead">
+        Local guides publish their trails and dates on Jbalna. Verified guides have had their
+        experience and certifications checked by our team.
+      </p>
     </div>
 
     <div class="field head__filter">
@@ -25,9 +28,13 @@
       <div class="skeleton"></div>
     </div>
   } @else if (s.error) {
-    <div class="state state--error"><p>{{ s.error }}</p></div>
+    <div class="state state--error">
+      <p>{{ s.error }}</p>
+    </div>
   } @else {
-    <p class="count" aria-live="polite">{{ guides().length }} {{ guides().length === 1 ? 'guide' : 'guides' }}</p>
+    <p class="count" aria-live="polite">
+      {{ guides().length }} {{ guides().length === 1 ? 'guide' : 'guides' }}
+    </p>
     <ul class="card-grid">
       @for (guide of guides(); track guide.id) {
         <li>
@@ -36,7 +43,9 @@
               <span class="avatar" aria-hidden="true">{{ guide.name.charAt(0) }}</span>
               <div>
                 <h2 class="guide__name">{{ guide.name }}</h2>
-                <p class="guide__region">{{ guide.region }} · {{ guide.experienceYears }} years guiding</p>
+                <p class="guide__region">
+                  {{ guide.region }} · {{ guide.experienceYears }} years guiding
+                </p>
               </div>
             </div>
             @if (guide.verified) {

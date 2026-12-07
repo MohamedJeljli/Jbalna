@@ -22,7 +22,12 @@
     padding-block: 88px;
 
     &::after {
-      background: linear-gradient(90deg, rgb(23 38 31 / 90%) 0%, rgb(23 38 31 / 66%) 45%, rgb(23 38 31 / 10%) 100%);
+      background: linear-gradient(
+        90deg,
+        rgb(23 38 31 / 90%) 0%,
+        rgb(23 38 31 / 66%) 45%,
+        rgb(23 38 31 / 10%) 100%
+      );
     }
   }
 }

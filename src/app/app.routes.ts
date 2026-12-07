@@ -27,7 +27,13 @@ export const routes: Routes = [
   {
     path: 'guides/:id',
     title: 'Guide profile · Jbalna',
-    loadComponent: () => import('./pages/guide-profile/guide-profile').then((m) => m.GuideProfilePage),
+    loadComponent: () =>
+      import('./pages/guide-profile/guide-profile').then((m) => m.GuideProfilePage),
+  },
+  {
+    path: 'community',
+    title: 'Community · Jbalna',
+    loadComponent: () => import('./pages/community/community').then((m) => m.Community),
   },
   {
     path: 'about',
@@ -67,7 +73,16 @@ export const routes: Routes = [
     path: 'dashboard',
     title: 'Guide dashboard · Jbalna',
     canActivate: [roleGuard('guide')],
-    loadComponent: () => import('./pages/guide-dashboard/guide-dashboard').then((m) => m.GuideDashboardPage),
+    loadComponent: () =>
+      import('./pages/guide-dashboard/guide-dashboard').then((m) => m.GuideDashboardPage),
+  },
+
+  // Admin space
+  {
+    path: 'admin',
+    title: 'Admin · Jbalna',
+    canActivate: [roleGuard('admin')],
+    loadComponent: () => import('./pages/admin/admin').then((m) => m.AdminPage),
   },
 
   {

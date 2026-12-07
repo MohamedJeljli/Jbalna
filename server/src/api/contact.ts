@@ -11,11 +11,9 @@ contactRouter.post('/', async (req, res) => {
   const subject = requireText(req.body?.subject, 'Subject', 3, 120);
   const message = requireText(req.body?.message, 'Message', 10, 2000);
 
-  await pool.query('INSERT INTO contact_messages (name, email, subject, message) VALUES (?, ?, ?, ?)', [
-    name,
-    email,
-    subject,
-    message,
-  ]);
+  await pool.query(
+    'INSERT INTO contact_messages (name, email, subject, message) VALUES (?, ?, ?, ?)',
+    [name, email, subject, message],
+  );
   res.status(201).json({ ok: true });
 });

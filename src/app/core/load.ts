@@ -25,7 +25,11 @@ export function apiMessage(error: unknown): string {
     // Our API always answers JSON { message }. Anything else (no answer, an HTML page, a proxy
     // error) means the request never reached it.
     const body = error.error as { message?: unknown } | null;
-    const fromApi = typeof body === 'object' && body !== null && !(body instanceof Error) && typeof body.message === 'string';
+    const fromApi =
+      typeof body === 'object' &&
+      body !== null &&
+      !(body instanceof Error) &&
+      typeof body.message === 'string';
     if (fromApi) return body.message as string;
     return 'Cannot reach the Jbalna API. Make sure it is running (npm run api) and try again.';
   }

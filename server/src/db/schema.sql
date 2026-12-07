@@ -83,3 +83,16 @@ CREATE TABLE contact_messages (
   message    TEXT NOT NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+
+-- Community section: a message from any member. A reply has parent_id = the post it answers
+-- (one level only: replies to a reply are attached to the same post).
+CREATE TABLE posts (
+  id         INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id    INT UNSIGNED NOT NULL,
+  parent_id  INT UNSIGNED NULL,
+  body       TEXT NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (parent_id) REFERENCES posts(id) ON DELETE CASCADE,
+  INDEX idx_posts_parent (parent_id, created_at)
+);

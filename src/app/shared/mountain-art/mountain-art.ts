@@ -35,8 +35,15 @@ const SUN_X = [236, 62, 150];
     </svg>
   `,
   styles: `
-    :host { display: block; overflow: hidden; }
-    svg { display: block; width: 100%; height: 100%; }
+    :host {
+      display: block;
+      overflow: hidden;
+    }
+    svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
   `,
 })
 export class MountainArt {

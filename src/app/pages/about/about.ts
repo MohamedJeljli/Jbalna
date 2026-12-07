@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ABOUT_HERO_PHOTO, ABOUT_PHOTOS } from '../../core/photos';
+import { ABOUT_HERO_PHOTO, ABOUT_HERO_SRCSET, ABOUT_PHOTOS } from '../../core/photos';
 
 @Component({
   selector: 'app-about',
@@ -10,6 +10,7 @@ import { ABOUT_HERO_PHOTO, ABOUT_PHOTOS } from '../../core/photos';
 })
 export class About {
   protected readonly heroPhoto = ABOUT_HERO_PHOTO;
+  protected readonly heroSrcset = ABOUT_HERO_SRCSET;
   protected readonly photos = ABOUT_PHOTOS;
 
   protected readonly faq = [

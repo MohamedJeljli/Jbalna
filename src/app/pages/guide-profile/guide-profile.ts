@@ -21,9 +21,12 @@ export class GuideProfilePage {
   /** The ":id" of the URL. */
   readonly id = input.required<string>();
 
-  protected readonly state = toSignal(toObservable(this.id).pipe(switchMap((id) => load(this.guides.get(id)))), {
-    initialValue: LOADING,
-  });
+  protected readonly state = toSignal(
+    toObservable(this.id).pipe(switchMap((id) => load(this.guides.get(id)))),
+    {
+      initialValue: LOADING,
+    },
+  );
 
   protected stars(rating: number): string {
     return '★'.repeat(rating) + '☆'.repeat(5 - rating);

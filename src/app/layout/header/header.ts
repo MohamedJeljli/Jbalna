@@ -20,11 +20,13 @@ export class Header {
     const links = [
       { path: '/explore', label: 'Explore' },
       { path: '/guides', label: 'Guides' },
+      { path: '/community', label: 'Community' },
       { path: '/about', label: 'About' },
     ];
     const role = this.auth.user()?.role;
     if (role === 'hiker') links.push({ path: '/my-bookings', label: 'My bookings' });
     if (role === 'guide') links.push({ path: '/dashboard', label: 'Dashboard' });
+    if (role === 'admin') links.push({ path: '/admin', label: 'Admin' });
     return links;
   });
 

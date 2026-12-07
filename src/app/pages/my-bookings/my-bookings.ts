@@ -25,7 +25,9 @@ export class MyBookings {
   protected readonly upcoming = computed(() =>
     (this.bookings() ?? []).filter((b) => !b.isPast && b.status === 'confirmed').reverse(),
   );
-  protected readonly past = computed(() => (this.bookings() ?? []).filter((b) => b.isPast || b.status === 'cancelled'));
+  protected readonly past = computed(() =>
+    (this.bookings() ?? []).filter((b) => b.isPast || b.status === 'cancelled'),
+  );
 
   /** Booking whose review form is open. */
   protected readonly reviewing = signal<number | null>(null);
@@ -57,7 +59,9 @@ export class MyBookings {
         this.busy.set(null);
         this.toasts.success('Booking cancelled. Your guide has been told.');
         this.bookings.update((list) =>
-          (list ?? []).map((b) => (b.id === booking.id ? { ...b, status: 'cancelled' as const } : b)),
+          (list ?? []).map((b) =>
+            b.id === booking.id ? { ...b, status: 'cancelled' as const } : b,
+          ),
         );
       },
       error: (error) => {

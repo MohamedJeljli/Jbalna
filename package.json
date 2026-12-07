@@ -7,7 +7,9 @@
     "watch": "ng build --watch --configuration development",
     "api": "npm --prefix server run dev",
     "db:setup": "npm --prefix server run db:setup",
-    "setup": "npm install && npm --prefix server install"
+    "setup": "npm install && npm --prefix server install",
+    "format": "prettier --write \"src/**/*.{ts,html,scss}\" \"server/src/**/*.ts\"",
+    "format:check": "prettier --check \"src/**/*.{ts,html,scss}\" \"server/src/**/*.ts\""
   },
   "private": true,
   "packageManager": "npm@11.19.0",

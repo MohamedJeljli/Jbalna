@@ -16,10 +16,17 @@ export class AuthService {
   readonly isLoggedIn = computed(() => this.session() !== null);
 
   login(email: string, password: string): Observable<Session> {
-    return this.http.post<Session>('/api/auth/login', { email, password }).pipe(tap((s) => this.store(s)));
+    return this.http
+      .post<Session>('/api/auth/login', { email, password })
+      .pipe(tap((s) => this.store(s)));
   }
 
-  register(data: { name: string; email: string; password: string; role: Role }): Observable<Session> {
+  register(data: {
+    name: string;
+    email: string;
+    password: string;
+    role: Role;
+  }): Observable<Session> {
     return this.http.post<Session>('/api/auth/register', data).pipe(tap((s) => this.store(s)));
   }
 
@@ -29,7 +36,9 @@ export class AuthService {
 
   /** Where to land after logging in, when no page asked for it. */
   homeFor(role: Role): string {
-    return role === 'guide' ? '/dashboard' : '/explore';
+    if (role === 'guide') return '/dashboard';
+    if (role === 'admin') return '/admin';
+    return '/explore';
   }
 
   private store(session: Session | null): void {

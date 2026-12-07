@@ -147,9 +147,50 @@ const bookings: [string, string, string, number][] = [
 
 // [booking, rating, comment]
 const reviews: [string, number, string][] = [
-  ['lina-zpast', 5, 'Amira knows every stone of this mountain. Great pace, great stories, and the view from the top was worth every step.'],
-  ['lina-spast', 5, 'Karim made the forest come alive. The lunch at the spring was the best part. Perfect for a relaxed Sunday.'],
-  ['tom-spast', 4, 'Beautiful forest and a very kind guide. Explanations were mostly in French, but Karim translated the key points for me.'],
+  [
+    'lina-zpast',
+    5,
+    'Amira knows every stone of this mountain. Great pace, great stories, and the view from the top was worth every step.',
+  ],
+  [
+    'lina-spast',
+    5,
+    'Karim made the forest come alive. The lunch at the spring was the best part. Perfect for a relaxed Sunday.',
+  ],
+  [
+    'tom-spast',
+    4,
+    'Beautiful forest and a very kind guide. Explanations were mostly in French, but Karim translated the key points for me.',
+  ],
+];
+
+// Community section: [key, author, reply to (key) or null, message]
+const posts: [string, string, string | null, string][] = [
+  [
+    'p-ressas',
+    'lina',
+    null,
+    'Did the Ressas ridge last weekend: the scramble is easier than it looks, but bring gloves, the rock is sharp. Anyone going in spring?',
+  ],
+  ['p-ressas-1', 'tom', 'p-ressas', 'Thanks for the tip! I booked the next one with Amira.'],
+  [
+    'p-ressas-2',
+    'amira',
+    'p-ressas',
+    'Spring is the best season up there, the whole ridge turns green. See you on the trail!',
+  ],
+  [
+    'p-water',
+    'sami',
+    null,
+    'First hike with my kids next month. How much water do you take for 3 hours on the Bargou plateau?',
+  ],
+  [
+    'p-water-1',
+    'karim',
+    'p-water',
+    'Count 1.5 L per person, and a bit more if it is warm. There is no spring on that trail.',
+  ],
 ];
 
 async function main() {
@@ -160,7 +201,9 @@ async function main() {
   console.log(`Connected to MySQL at ${server.host}:${server.port} as ${server.user}.`);
 
   await conn.query(`DROP DATABASE IF EXISTS \`${database}\``);
-  await conn.query(`CREATE DATABASE \`${database}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`);
+  await conn.query(
+    `CREATE DATABASE \`${database}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`,
+  );
   await conn.query(`USE \`${database}\``);
   await conn.query(await readFile(new URL('./schema.sql', import.meta.url), 'utf8'));
   console.log(`Database "${database}" created with its tables.`);
@@ -182,20 +225,34 @@ async function main() {
     );
   }
   for (const h of hikers) {
-    await insert(h.key, "INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, 'hiker')", [
-      h.name,
-      h.email,
-      hash,
-    ]);
+    await insert(
+      h.key,
+      "INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, 'hiker')",
+      [h.name, h.email, hash],
+    );
   }
-  await insert('admin', "INSERT INTO users (name, email, password_hash, role) VALUES ('Jbalna Admin', 'admin@jbalna.tn', ?, 'admin')", [hash]);
+  await insert(
+    'admin',
+    "INSERT INTO users (name, email, password_hash, role) VALUES ('Jbalna Admin', 'admin@jbalna.tn', ?, 'admin')",
+    [hash],
+  );
 
   for (const r of routes) {
     await insert(
       r.key,
       `INSERT INTO routes (guide_id, title, mountain, region, description, level, distance_km, elevation_m, duration_hours)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [id(r.guide), r.title, r.mountain, r.region, r.description, r.level, r.km, r.elevation, r.hours],
+      [
+        id(r.guide),
+        r.title,
+        r.mountain,
+        r.region,
+        r.description,
+        r.level,
+        r.km,
+        r.elevation,
+        r.hours,
+      ],
     );
   }
   for (const [key, route, days, price, spots, meeting] of hikes) {
@@ -206,7 +263,11 @@ async function main() {
     );
   }
   for (const [key, hike, hiker, spots] of bookings) {
-    await insert(key, 'INSERT INTO bookings (hike_id, hiker_id, spots) VALUES (?, ?, ?)', [id(hike), id(hiker), spots]);
+    await insert(key, 'INSERT INTO bookings (hike_id, hiker_id, spots) VALUES (?, ?, ?)', [
+      id(hike),
+      id(hiker),
+      spots,
+    ]);
   }
   for (const [booking, rating, comment] of reviews) {
     await insert(
@@ -218,9 +279,21 @@ async function main() {
     );
   }
 
+  for (const [key, author, parent, body] of posts) {
+    await insert(key, 'INSERT INTO posts (user_id, parent_id, body) VALUES (?, ?, ?)', [
+      id(author),
+      parent ? id(parent) : null,
+      body,
+    ]);
+  }
+
   await conn.end();
-  console.log(`Demo data loaded: ${guides.length} guides, ${hikers.length} hikers, ${routes.length} routes, ${hikes.length} hikes.`);
-  console.log(`Demo accounts (password "${DEMO_PASSWORD}"): sami@jbalna.tn (hiker), amira@jbalna.tn (guide).`);
+  console.log(
+    `Demo data loaded: ${guides.length} guides, ${hikers.length} hikers, ${routes.length} routes, ${hikes.length} hikes.`,
+  );
+  console.log(
+    `Demo accounts (password "${DEMO_PASSWORD}"): sami@jbalna.tn (hiker), amira@jbalna.tn (guide).`,
+  );
 }
 
 main().catch((error) => {

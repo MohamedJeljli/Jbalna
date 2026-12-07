@@ -11,7 +11,9 @@
     <nav class="crumbs" aria-label="Breadcrumb">
       <a routerLink="/explore">Explore</a>
       <span aria-hidden="true">›</span>
-      <a routerLink="/explore" [queryParams]="{ mountain: h.route.mountain }">{{ h.route.mountain }}</a>
+      <a routerLink="/explore" [queryParams]="{ mountain: h.route.mountain }">{{
+        h.route.mountain
+      }}</a>
       <span aria-hidden="true">›</span>
       <span aria-current="page">{{ h.route.title }}</span>
     </nav>
@@ -21,7 +23,12 @@
         <!-- 1. Photos of the mountain (or the illustration when we have none yet) -->
         @if (shown(); as p) {
           <figure class="gallery">
-            <img class="gallery__main" [src]="p.src" [alt]="p.alt" [style.object-position]="p.focus" />
+            <img
+              class="gallery__main"
+              [src]="p.src"
+              [alt]="p.alt"
+              [style.object-position]="p.focus"
+            />
             <figcaption class="gallery__caption">{{ p.alt }}</figcaption>
             @if (photos().length > 1) {
               <ul class="gallery__thumbs" aria-label="Photos">
@@ -35,7 +42,12 @@
                       [attr.aria-label]="'Photo ' + (i + 1) + ': ' + thumb.alt"
                       (click)="photoIndex.set(i)"
                     >
-                      <img [src]="thumb.small" alt="" loading="lazy" [style.object-position]="thumb.focus" />
+                      <img
+                        [src]="thumb.small"
+                        alt=""
+                        loading="lazy"
+                        [style.object-position]="thumb.focus"
+                      />
                     </button>
                   </li>
                 }
@@ -51,7 +63,11 @@
 
         <!-- 2. Key facts -->
         <ul class="chips facts" aria-label="Key facts">
-          <li><span class="badge" [class]="'badge--' + h.route.level.toLowerCase()">{{ h.route.level }}</span></li>
+          <li>
+            <span class="badge" [class]="'badge--' + h.route.level.toLowerCase()">{{
+              h.route.level
+            }}</span>
+          </li>
           <li class="chip">{{ h.route.distanceKm }} km</li>
           <li class="chip">{{ h.route.elevationM }} m elevation gain</li>
           <li class="chip">{{ h.route.durationHours }} h</li>
@@ -64,14 +80,33 @@
 
         <!-- 3. Meeting point -->
         <section class="block meeting">
-          <svg class="meeting__icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg
+            class="meeting__icon"
+            width="28"
+            height="28"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
             <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" />
             <circle cx="12" cy="9.5" r="2.5" />
           </svg>
           <div>
             <h2 class="block__title">Meeting point</h2>
             <p>{{ h.meetingPoint }}</p>
-            <a class="link-arrow" target="_blank" rel="noopener" [href]="'https://www.openstreetmap.org/search?query=' + h.route.mountain + ', Tunisia'">Open the area on OpenStreetMap →</a>
+            <a
+              class="link-arrow"
+              target="_blank"
+              rel="noopener"
+              [href]="
+                'https://www.openstreetmap.org/search?query=' + h.route.mountain + ', Tunisia'
+              "
+              >Open the area on OpenStreetMap →</a
+            >
           </div>
         </section>
       </article>
@@ -82,7 +117,9 @@
           <h2 id="book-title" class="booking__title">Book this hike</h2>
 
           @if (h.dates.length === 0) {
-            <p class="booking__none">No upcoming date for this route yet. Check the guide's other hikes.</p>
+            <p class="booking__none">
+              No upcoming date for this route yet. Check the guide's other hikes.
+            </p>
           } @else {
             <fieldset class="field">
               <legend>Choose a date</legend>
@@ -97,7 +134,9 @@
                     (change)="selectedId.set(d.id)"
                   />
                   <span class="date-option__date">{{ d.date | date: 'EEE d MMM' }}</span>
-                  <span class="date-option__left">{{ d.spotsLeft === 0 ? 'Full' : d.spotsLeft + ' left' }}</span>
+                  <span class="date-option__left">{{
+                    d.spotsLeft === 0 ? 'Full' : d.spotsLeft + ' left'
+                  }}</span>
                 </label>
               }
             </fieldset>
@@ -106,9 +145,23 @@
               <div class="field">
                 <span class="booking__label" id="spots-label">Spots</span>
                 <div class="stepper" role="group" aria-labelledby="spots-label">
-                  <button type="button" (click)="changeSpots(-1)" [disabled]="spots() <= 1" aria-label="One spot less">−</button>
+                  <button
+                    type="button"
+                    (click)="changeSpots(-1)"
+                    [disabled]="spots() <= 1"
+                    aria-label="One spot less"
+                  >
+                    −
+                  </button>
                   <output aria-live="polite">{{ spots() }}</output>
-                  <button type="button" (click)="changeSpots(1)" [disabled]="spots() >= maxSpots()" aria-label="One spot more">+</button>
+                  <button
+                    type="button"
+                    (click)="changeSpots(1)"
+                    [disabled]="spots() >= maxSpots()"
+                    aria-label="One spot more"
+                  >
+                    +
+                  </button>
                 </div>
               </div>
 
@@ -116,9 +169,16 @@
                 <span>Total</span>
                 <strong>{{ total() }} DT</strong>
               </p>
-              <p class="booking__unit">{{ sel.priceDt }} DT per person, paid to the guide on the day.</p>
+              <p class="booking__unit">
+                {{ sel.priceDt }} DT per person, paid to the guide on the day.
+              </p>
 
-              <button class="btn btn--primary booking__cta" type="button" (click)="book()" [disabled]="booking() || sel.spotsLeft === 0">
+              <button
+                class="btn btn--primary booking__cta"
+                type="button"
+                (click)="book()"
+                [disabled]="booking() || sel.spotsLeft === 0"
+              >
                 {{ booking() ? 'Booking…' : user() ? 'Book now' : 'Log in to book' }}
               </button>
             } @else {

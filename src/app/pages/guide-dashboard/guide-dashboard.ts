@@ -6,7 +6,7 @@ import { forkJoin } from 'rxjs';
 import { GuideService } from '../../core/guide.service';
 import { HikeService } from '../../core/hike.service';
 import { apiMessage } from '../../core/load';
-import { GuideDashboard, LEVELS, Level, MyRoute, Participant } from '../../core/models';
+import { GuideDashboard, Hike, LEVELS, Level, MyRoute, Participant } from '../../core/models';
 import { ToastService } from '../../core/toast.service';
 import { Stars } from '../../shared/stars/stars';
 
@@ -30,6 +30,8 @@ export class GuideDashboardPage {
   protected readonly error = signal<string | null>(null);
 
   protected readonly panel = signal<Panel>(null);
+  /** The hike being edited in the hike form, or null when the form publishes a new one. */
+  protected readonly editing = signal<Hike | null>(null);
   protected readonly saving = signal(false);
   protected readonly levels = LEVELS;
   protected readonly today = new Date().toISOString().slice(0, 10);
@@ -75,29 +77,70 @@ export class GuideDashboardPage {
   protected open(panel: Panel, routeId?: number): void {
     this.panel.set(this.panel() === panel && routeId === undefined ? null : panel);
     if (panel === 'hike') {
+      this.editing.set(null);
       this.hikeForm.reset();
+      this.hikeForm.controls.routeId.enable();
       this.hikeForm.controls.routeId.setValue(routeId ?? this.routes()[0]?.id ?? 0);
     }
     if (panel === 'route') this.routeForm.reset();
   }
 
-  protected createHike(): void {
+  protected editHike(hike: Hike): void {
+    this.editing.set(hike);
+    this.panel.set('hike');
+    this.hikeForm.reset({
+      routeId: hike.route.id,
+      date: hike.date,
+      priceDt: hike.priceDt,
+      spots: hike.spots,
+      meetingPoint: hike.meetingPoint,
+    });
+    // Hikers booked this trail, so the route of a hike cannot change.
+    this.hikeForm.controls.routeId.disable();
+  }
+
+  protected saveHike(): void {
     if (this.hikeForm.invalid) {
       this.hikeForm.markAllAsTouched();
       return;
     }
+    const editing = this.editing();
+    const { routeId, ...fields } = this.hikeForm.getRawValue();
+    const request = editing
+      ? this.hikes.update(editing.id, fields)
+      : this.hikes.create({ routeId, ...fields });
     this.saving.set(true);
-    this.hikes.create(this.hikeForm.getRawValue()).subscribe({
+    request.subscribe({
       next: (hike) => {
         this.saving.set(false);
         this.panel.set(null);
-        this.toasts.success(`Hike published: ${hike.route.mountain} on ${hike.date}.`);
+        this.editing.set(null);
+        this.toasts.success(
+          `Hike ${editing ? 'updated' : 'published'}: ${hike.route.mountain} on ${hike.date}.`,
+        );
         this.load();
       },
       error: (error) => {
         this.saving.set(false);
         this.toasts.error(apiMessage(error));
       },
+    });
+  }
+
+  protected cancelHike(hike: Hike): void {
+    const who = hike.booked ? ` The ${hike.booked} booked spots will be cancelled too.` : '';
+    if (!confirm(`Cancel "${hike.route.title}" on ${hike.date}?${who}`)) return;
+    this.hikes.cancel(hike.id).subscribe({
+      next: ({ cancelledBookings }) => {
+        this.toasts.success(
+          cancelledBookings
+            ? `Hike cancelled. ${cancelledBookings} booking${cancelledBookings > 1 ? 's' : ''} cancelled.`
+            : 'Hike cancelled.',
+        );
+        if (this.editing()?.id === hike.id) this.panel.set(null);
+        this.load();
+      },
+      error: (error) => this.toasts.error(apiMessage(error)),
     });
   }
 
@@ -110,7 +153,9 @@ export class GuideDashboardPage {
     this.hikes.createRoute(this.routeForm.getRawValue()).subscribe({
       next: (route) => {
         this.saving.set(false);
-        this.routes.update((routes) => [...routes, route].sort((a, b) => a.title.localeCompare(b.title)));
+        this.routes.update((routes) =>
+          [...routes, route].sort((a, b) => a.title.localeCompare(b.title)),
+        );
         this.toasts.success(`Route "${route.title}" created. Now add a date for it.`);
         this.open('hike', route.id);
       },

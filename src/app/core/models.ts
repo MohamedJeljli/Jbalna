@@ -60,7 +60,11 @@ export interface HikeDate {
 }
 
 export interface HikeDetail extends Omit<Hike, 'guide'> {
-  guide: GuideSummary & { bio: string | null; languages: string | null; experienceYears: number | null };
+  guide: GuideSummary & {
+    bio: string | null;
+    languages: string | null;
+    experienceYears: number | null;
+  };
   /** Upcoming open dates of the same route (the hike itself included when it is upcoming). */
   dates: HikeDate[];
 }
@@ -132,6 +136,8 @@ export interface Booking {
   priceDt: number;
   meetingPoint: string;
   isPast: boolean;
+  /** The guide cancelled the whole hike (the booking is then cancelled too). */
+  hikeCancelled: boolean;
   title: string;
   mountain: string;
   level: Level;
@@ -139,4 +145,39 @@ export interface Booking {
   guideId: number;
   guideName: string;
   reviewRating: number | null;
+}
+
+/** Admin space */
+export interface AdminGuide {
+  id: number;
+  name: string;
+  email: string;
+  region: string | null;
+  experienceYears: number | null;
+  verified: boolean;
+  joinedAt: string;
+}
+
+export interface AdminMessage {
+  id: number;
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+  sentAt: string;
+}
+
+export interface AdminOverview {
+  stats: { hikers: number; guides: number; pendingGuides: number; bookings: number };
+  guides: AdminGuide[];
+  messages: AdminMessage[];
+}
+
+/** Community section: a post with its replies (replies have no replies of their own). */
+export interface Post {
+  id: number;
+  body: string;
+  createdAt: string;
+  author: { id: number; name: string; role: Role; verified: boolean };
+  replies: Post[];
 }

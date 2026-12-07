@@ -1,5 +1,12 @@
 <section class="hero">
-  <img class="hero__photo" [src]="heroPhoto" alt="" fetchpriority="high" />
+  <img
+    class="hero__photo"
+    [src]="heroPhoto"
+    [attr.srcset]="heroSrcset"
+    sizes="100vw"
+    alt=""
+    fetchpriority="high"
+  />
 
   <div class="container hero__content">
     <h1>Find your guide, conquer your mountain.</h1>
@@ -75,7 +82,9 @@
       <li>
         <span class="how__num" aria-hidden="true">1</span>
         <h3>Find a hike</h3>
-        <p>Filter by mountain, date and level. Every hike shows distance, elevation and duration.</p>
+        <p>
+          Filter by mountain, date and level. Every hike shows distance, elevation and duration.
+        </p>
       </li>
       <li>
         <span class="how__num" aria-hidden="true">2</span>

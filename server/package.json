@@ -11,7 +11,8 @@
     "start": "node --env-file-if-exists=.env src/index.ts",
     "dev": "node --watch --env-file-if-exists=.env src/index.ts",
     "db:setup": "node --env-file-if-exists=.env src/db/setup.ts",
-    "check": "tsc --noEmit"
+    "check": "tsc --noEmit",
+    "test": "node --test test/api.test.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

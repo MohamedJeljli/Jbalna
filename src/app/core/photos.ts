@@ -35,7 +35,11 @@ const MOUNTAINS: Record<string, MountainPhotos> = {
       photo('ressas-1', 'On the ridge path of Djebel Ressas at sunset', 'center 55%'),
       photo('ressas-2', 'The summit marker of Djebel Ressas at dusk, 795 m', 'center 45%'),
       photo('ressas-3', 'Two hikers at the summit marker of Djebel Ressas', 'center 38%'),
-      photo('ressas-4', 'In front of an old mine entrance at the foot of Djebel Ressas', 'center 45%'),
+      photo(
+        'ressas-4',
+        'In front of an old mine entrance at the foot of Djebel Ressas',
+        'center 45%',
+      ),
       photo('ressas-5', 'The Ressas summit at night, above the lights of Tunis', 'center 60%'),
       photo('ressas-6', 'Evening light at the top of Djebel Ressas', 'center 45%'),
     ],
@@ -73,8 +77,11 @@ export function coverOf(mountain: string, level: Level): Photo | null {
   return photosOf(mountain, level)[0] ?? null;
 }
 
+// Full-width photos: phones download the 960 px version, large screens the 1920 px one.
 export const HERO_PHOTO = '/photos/hero.webp';
+export const HERO_SRCSET = '/photos/hero-sm.webp 960w, /photos/hero.webp 1920w';
 export const ABOUT_HERO_PHOTO = '/photos/about-hero.webp';
+export const ABOUT_HERO_SRCSET = '/photos/about-hero-sm.webp 960w, /photos/about-hero.webp 1920w';
 
 /** One photo per mountain, for the About page. */
 export const ABOUT_PHOTOS: Photo[] = [

@@ -13,7 +13,16 @@
       (click)="toggleMenu()"
     >
       <span class="sr-only">Menu</span>
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+      <svg
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
         @if (menuOpen()) {
           <path d="M6 6l12 12M18 6L6 18" />
         } @else {
@@ -25,20 +34,33 @@
     <div id="main-menu" class="header__menu" [class.is-open]="menuOpen()" (click)="closeMenu()">
       <nav class="header__nav" aria-label="Main">
         @for (link of links(); track link.path) {
-          <a [routerLink]="link.path" routerLinkActive="is-active" ariaCurrentWhenActive="page">{{ link.label }}</a>
+          <a [routerLink]="link.path" routerLinkActive="is-active" ariaCurrentWhenActive="page">{{
+            link.label
+          }}</a>
         }
       </nav>
 
       <div class="header__actions">
         <a class="header__search" routerLink="/explore" aria-label="Search hikes">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
             <circle cx="11" cy="11" r="7" />
             <path d="M16.5 16.5L21 21" />
           </svg>
         </a>
         @if (auth.user(); as user) {
           <span class="header__hello">Hi, {{ firstName() }}</span>
-          <button class="btn btn--outline btn--small" type="button" (click)="logout()">Log out</button>
+          <button class="btn btn--outline btn--small" type="button" (click)="logout()">
+            Log out
+          </button>
         } @else {
           <a class="btn btn--text" routerLink="/login">Log in</a>
           <a class="btn btn--primary" routerLink="/signup">Sign up</a>

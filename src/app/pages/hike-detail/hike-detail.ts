@@ -31,9 +31,12 @@ export class HikeDetailPage {
   /** The ":id" of the URL (component input binding). */
   readonly id = input.required<string>();
 
-  protected readonly state = toSignal(toObservable(this.id).pipe(switchMap((id) => load(this.hikes.get(id)))), {
-    initialValue: LOADING,
-  });
+  protected readonly state = toSignal(
+    toObservable(this.id).pipe(switchMap((id) => load(this.hikes.get(id)))),
+    {
+      initialValue: LOADING,
+    },
+  );
   protected readonly hike = computed(() => this.state().data);
 
   /** Gallery: photos of the mountain, and the one shown in large (back to the first on another hike). */
@@ -50,10 +53,14 @@ export class HikeDetailPage {
     if (!hike) return null;
     return hike.dates.some((d) => d.id === hike.id) ? hike.id : (hike.dates[0]?.id ?? null);
   });
-  protected readonly selected = computed(() => this.hike()?.dates.find((d) => d.id === this.selectedId()) ?? null);
+  protected readonly selected = computed(
+    () => this.hike()?.dates.find((d) => d.id === this.selectedId()) ?? null,
+  );
 
   protected readonly spots = linkedSignal<number>(() => (this.selectedId() ? 1 : 0));
-  protected readonly maxSpots = computed(() => Math.min(this.selected()?.spotsLeft ?? 0, MAX_SPOTS_PER_BOOKING));
+  protected readonly maxSpots = computed(() =>
+    Math.min(this.selected()?.spotsLeft ?? 0, MAX_SPOTS_PER_BOOKING),
+  );
   protected readonly total = computed(() => (this.selected()?.priceDt ?? 0) * this.spots());
   protected readonly booking = signal(false);
 
@@ -82,7 +89,9 @@ export class HikeDetailPage {
     this.bookings.book(selected.id, this.spots()).subscribe({
       next: () => {
         const n = this.spots();
-        this.toasts.success(`Booked! ${n} ${n === 1 ? 'spot' : 'spots'} on ${this.hike()?.route.mountain}.`);
+        this.toasts.success(
+          `Booked! ${n} ${n === 1 ? 'spot' : 'spots'} on ${this.hike()?.route.mountain}.`,
+        );
         this.router.navigateByUrl('/my-bookings');
       },
       error: (error) => {

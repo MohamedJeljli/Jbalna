@@ -34,7 +34,11 @@ export function requireNumber(value: unknown, field: string, min: number, max: n
   return number;
 }
 
-export function requireOneOf<T extends string>(value: unknown, field: string, allowed: readonly T[]): T {
+export function requireOneOf<T extends string>(
+  value: unknown,
+  field: string,
+  allowed: readonly T[],
+): T {
   if (!allowed.includes(value as T)) {
     throw new HttpError(400, `${field} must be one of: ${allowed.join(', ')}.`);
   }
@@ -42,7 +46,11 @@ export function requireOneOf<T extends string>(value: unknown, field: string, al
 }
 
 export function requireDate(value: unknown, field: string): string {
-  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value) || Number.isNaN(Date.parse(value))) {
+  if (
+    typeof value !== 'string' ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(value) ||
+    Number.isNaN(Date.parse(value))
+  ) {
     throw new HttpError(400, `${field} must be a date (YYYY-MM-DD).`);
   }
   return value;

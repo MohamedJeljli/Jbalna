@@ -18,7 +18,12 @@ export class Contact {
   protected readonly sending = signal(false);
   protected readonly sent = signal(false);
   protected readonly error = signal<string | null>(null);
-  protected readonly subjects = ['A question about a hike', 'Becoming a guide', 'A problem with my account', 'Something else'];
+  protected readonly subjects = [
+    'A question about a hike',
+    'Becoming a guide',
+    'A problem with my account',
+    'Something else',
+  ];
 
   protected readonly form = inject(FormBuilder).nonNullable.group({
     name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(80)]],

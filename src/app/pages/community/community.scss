@@ -1,0 +1,102 @@
+.narrow {
+  max-width: 760px;
+}
+
+.compose {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  margin-bottom: 32px;
+
+  .field {
+    width: 100%;
+  }
+
+  &--guest {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+
+    p {
+      flex: 1 1 200px;
+    }
+  }
+}
+
+.posts,
+.replies {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.post {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+  animation: rise 0.25s ease-out;
+}
+
+.replies {
+  width: 100%;
+  gap: 12px;
+  padding-left: 20px;
+  border-left: 3px solid var(--line);
+}
+
+.message {
+  display: flex;
+  gap: 12px;
+}
+
+.avatar--small {
+  width: 40px;
+  height: 40px;
+  font-size: 18px;
+}
+
+.message__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  color: var(--forest);
+
+  time {
+    font-size: 14px;
+    color: var(--slate);
+  }
+}
+
+.message__text {
+  margin-top: 4px;
+  white-space: pre-line; // keep the line breaks the author typed
+  overflow-wrap: anywhere;
+}
+
+.message__delete {
+  margin-top: 4px;
+  margin-left: -12px;
+  color: var(--terracotta-dark);
+}
+
+.reply-form {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+}
+
+.reply-form__actions {
+  display: flex;
+  gap: 8px;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}

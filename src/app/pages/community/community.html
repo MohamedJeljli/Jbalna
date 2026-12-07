@@ -1,0 +1,148 @@
+<div class="container page narrow">
+  <header class="page-head">
+    <p class="eyebrow">Community</p>
+    <h1>Talk with other hikers</h1>
+    <p class="lead">
+      Trail conditions, what to bring, a trip to share or a question for the guides: ask the Jbalna
+      community.
+    </p>
+  </header>
+
+  <!-- Write a post (members only) -->
+  @if (auth.user(); as user) {
+    <form class="panel compose" [formGroup]="postForm" (ngSubmit)="publish()" novalidate>
+      <div class="field">
+        <label for="post-message">Write a post as {{ user.name }}</label>
+        <textarea
+          id="post-message"
+          class="input"
+          formControlName="body"
+          maxlength="1000"
+          placeholder="e.g. Is the path to the Zaghouan summit muddy after the rain?"
+        ></textarea>
+        @if (message.touched && message.invalid) {
+          <span class="field__error">Write between 2 and 1000 characters.</span>
+        }
+      </div>
+      <button class="btn btn--primary" type="submit" [disabled]="sending()">
+        {{ sending() ? 'Posting…' : 'Post' }}
+      </button>
+    </form>
+  } @else {
+    <div class="panel compose compose--guest">
+      <p>Log in to write a post or answer one.</p>
+      <a class="btn btn--primary" routerLink="/login" [queryParams]="{ returnUrl: '/community' }"
+        >Log in</a
+      >
+      <a class="btn btn--text" routerLink="/signup">Sign up</a>
+    </div>
+  }
+
+  <!-- Posts -->
+  <section aria-labelledby="posts-title">
+    <h2 id="posts-title" class="sr-only">Latest posts</h2>
+    @if (error()) {
+      <div class="state state--error">
+        <p>{{ error() }}</p>
+        <button class="btn btn--outline" type="button" (click)="load()">Try again</button>
+      </div>
+    } @else if (posts(); as list) {
+      <ul class="posts">
+        @for (post of list; track post.id) {
+          <li class="panel post">
+            <ng-container *ngTemplateOutlet="message_; context: { $implicit: post }"></ng-container>
+
+            @if (post.replies.length) {
+              <ul class="replies" [attr.aria-label]="'Replies to ' + post.author.name">
+                @for (r of post.replies; track r.id) {
+                  <li class="reply">
+                    <ng-container
+                      *ngTemplateOutlet="message_; context: { $implicit: r }"
+                    ></ng-container>
+                  </li>
+                }
+              </ul>
+            }
+
+            @if (auth.user()) {
+              @if (replyingTo() === post.id) {
+                <form
+                  class="reply-form"
+                  [formGroup]="replyForm"
+                  (ngSubmit)="sendReply(post)"
+                  novalidate
+                >
+                  <label class="sr-only" [for]="'reply-' + post.id"
+                    >Your reply to {{ post.author.name }}</label
+                  >
+                  <textarea
+                    class="input"
+                    [id]="'reply-' + post.id"
+                    formControlName="body"
+                    maxlength="1000"
+                    placeholder="Your reply…"
+                  ></textarea>
+                  @if (reply.touched && reply.invalid) {
+                    <span class="field__error">Write between 2 and 1000 characters.</span>
+                  }
+                  <div class="reply-form__actions">
+                    <button
+                      class="btn btn--primary btn--small"
+                      type="submit"
+                      [disabled]="sending()"
+                    >
+                      Send reply
+                    </button>
+                    <button
+                      class="btn btn--text btn--small"
+                      type="button"
+                      (click)="openReply(post.id)"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </form>
+              } @else {
+                <button
+                  class="btn btn--outline btn--small"
+                  type="button"
+                  (click)="openReply(post.id)"
+                >
+                  Reply
+                </button>
+              }
+            }
+          </li>
+        } @empty {
+          <li class="state"><p>No post yet. Be the first to write one!</p></li>
+        }
+      </ul>
+    } @else {
+      <div class="skeleton" aria-busy="true"></div>
+    }
+  </section>
+</div>
+
+<!-- One message (a post or a reply): author, date, text, delete button -->
+<ng-template #message_ let-m>
+  <article class="message">
+    <span class="avatar avatar--small" aria-hidden="true">{{ initial(m.author.name) }}</span>
+    <div class="message__body">
+      <p class="message__meta">
+        <strong>{{ m.author.name }}</strong>
+        @if (m.author.role === 'guide') {
+          <span class="pill pill--ok">Guide{{ m.author.verified ? ' ✓' : '' }}</span>
+        } @else if (m.author.role === 'admin') {
+          <span class="pill pill--muted">Jbalna team</span>
+        }
+        <time [attr.datetime]="m.createdAt">{{ m.createdAt | date: 'd MMM y, HH:mm' }}</time>
+      </p>
+      <p class="message__text">{{ m.body }}</p>
+      @if (canDelete(m)) {
+        <button class="btn btn--text btn--small message__delete" type="button" (click)="remove(m)">
+          Delete
+        </button>
+      }
+    </div>
+  </article>
+</ng-template>

@@ -12,15 +12,32 @@ import { MountainArt } from '../mountain-art/mountain-art';
   imports: [MountainArt],
   template: `
     @if (photo(); as p) {
-      <img [src]="p.small" [alt]="p.alt" [style.object-position]="p.focus" loading="lazy" decoding="async" />
+      <img
+        [src]="p.small"
+        [alt]="p.alt"
+        [style.object-position]="p.focus"
+        loading="lazy"
+        decoding="async"
+      />
     } @else {
       <app-mountain-art [level]="level()" [seed]="seed()" />
     }
   `,
   styles: `
-    :host { display: block; overflow: hidden; background: var(--forest); }
-    img, app-mountain-art { display: block; width: 100%; height: 100%; }
-    img { object-fit: cover; }
+    :host {
+      display: block;
+      overflow: hidden;
+      background: var(--forest);
+    }
+    img,
+    app-mountain-art {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    img {
+      object-fit: cover;
+    }
   `,
 })
 export class HikePhoto {

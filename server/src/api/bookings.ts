@@ -19,18 +19,20 @@ bookingsRouter.post('/', async (req, res) => {
     await conn.beginTransaction();
 
     const [hikes] = await conn.query<RowDataPacket[]>(
-      "SELECT spots, status, date < CURDATE() AS isPast FROM hikes WHERE id = ? FOR UPDATE",
+      'SELECT spots, status, date < CURDATE() AS isPast FROM hikes WHERE id = ? FOR UPDATE',
       [hikeId],
     );
     const hike = hikes[0];
     if (!hike) throw new HttpError(404, 'This hike does not exist.');
-    if (hike['status'] !== 'open' || hike['isPast']) throw new HttpError(409, 'This hike is no longer open for booking.');
+    if (hike['status'] !== 'open' || hike['isPast'])
+      throw new HttpError(409, 'This hike is no longer open for booking.');
 
     const [mine] = await conn.query<RowDataPacket[]>(
       "SELECT id FROM bookings WHERE hike_id = ? AND hiker_id = ? AND status = 'confirmed'",
       [hikeId, hikerId],
     );
-    if (mine[0]) throw new HttpError(409, 'You already have a booking on this hike. See My bookings.');
+    if (mine[0])
+      throw new HttpError(409, 'You already have a booking on this hike. See My bookings.');
 
     const [[taken]] = await conn.query<RowDataPacket[]>(
       "SELECT COALESCE(SUM(spots), 0) AS booked FROM bookings WHERE hike_id = ? AND status = 'confirmed'",
@@ -38,7 +40,10 @@ bookingsRouter.post('/', async (req, res) => {
     );
     const left = hike['spots'] - Number(taken!['booked']);
     if (spots > left) {
-      throw new HttpError(409, left === 0 ? 'This hike is full.' : `Only ${left} spot${left > 1 ? 's' : ''} left.`);
+      throw new HttpError(
+        409,
+        left === 0 ? 'This hike is full.' : `Only ${left} spot${left > 1 ? 's' : ''} left.`,
+      );
     }
 
     const [result] = await conn.query<ResultSetHeader>(
@@ -60,7 +65,7 @@ bookingsRouter.get('/mine', async (_req, res) => {
   const [rows] = await pool.query<RowDataPacket[]>(
     `SELECT b.id, b.spots, b.status, DATE_FORMAT(b.created_at, '%Y-%m-%d') AS bookedAt,
             h.id AS hikeId, h.date, h.price_dt AS priceDt, h.meeting_point AS meetingPoint,
-            h.date < CURDATE() AS isPast,
+            h.date < CURDATE() AS isPast, h.status = 'cancelled' AS hikeCancelled,
             r.title, r.mountain, r.level, r.duration_hours AS durationHours,
             g.id AS guideId, g.name AS guideName,
             rv.rating AS reviewRating
@@ -73,7 +78,13 @@ bookingsRouter.get('/mine', async (_req, res) => {
      ORDER BY h.date DESC, b.id DESC`,
     [currentUser(res).id],
   );
-  res.json(rows.map((row) => ({ ...row, isPast: Boolean(row['isPast']) })));
+  res.json(
+    rows.map((row) => ({
+      ...row,
+      isPast: Boolean(row['isPast']),
+      hikeCancelled: Boolean(row['hikeCancelled']),
+    })),
+  );
 });
 
 // PATCH /api/bookings/:id/cancel  -> only before the hike

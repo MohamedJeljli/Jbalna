@@ -17,9 +17,19 @@ import { Component, computed, input } from '@angular/core';
     }
   `,
   styles: `
-    .stars { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
-    .star { color: #b07a12; }
-    .count { color: var(--slate); font-size: 14px; }
+    .stars {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    .star {
+      color: #b07a12;
+    }
+    .count {
+      color: var(--slate);
+      font-size: 14px;
+    }
   `,
 })
 export class Stars {

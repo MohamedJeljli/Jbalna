@@ -73,17 +73,19 @@ export class Explore {
     });
 
     // Form -> URL (debounced so typing in the search box does not fire a request per key)
-    this.filters.valueChanges.pipe(debounceTime(250), takeUntilDestroyed(destroyRef)).subscribe(() => {
-      const value = this.filters.getRawValue();
-      const queryParams: Record<string, string> = {};
-      if (value.q.trim()) queryParams['q'] = value.q.trim();
-      if (value.mountain) queryParams['mountain'] = value.mountain;
-      if (value.level) queryParams['level'] = value.level;
-      if (value.date) queryParams['date'] = value.date;
-      if (value.maxPrice < NO_PRICE_LIMIT) queryParams['maxPrice'] = String(value.maxPrice);
-      if (value.sort !== 'date') queryParams['sort'] = value.sort;
-      this.router.navigate([], { relativeTo: this.route, queryParams, replaceUrl: true });
-    });
+    this.filters.valueChanges
+      .pipe(debounceTime(250), takeUntilDestroyed(destroyRef))
+      .subscribe(() => {
+        const value = this.filters.getRawValue();
+        const queryParams: Record<string, string> = {};
+        if (value.q.trim()) queryParams['q'] = value.q.trim();
+        if (value.mountain) queryParams['mountain'] = value.mountain;
+        if (value.level) queryParams['level'] = value.level;
+        if (value.date) queryParams['date'] = value.date;
+        if (value.maxPrice < NO_PRICE_LIMIT) queryParams['maxPrice'] = String(value.maxPrice);
+        if (value.sort !== 'date') queryParams['sort'] = value.sort;
+        this.router.navigate([], { relativeTo: this.route, queryParams, replaceUrl: true });
+      });
   }
 
   protected reset(): void {

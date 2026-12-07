@@ -17,9 +17,10 @@ const ROUTE_SELECT = `
 
 // GET /api/routes/mine  (guide)
 routesRouter.get('/mine', requireAuth('guide'), async (_req, res) => {
-  const [rows] = await pool.query<RowDataPacket[]>(`${ROUTE_SELECT} WHERE r.guide_id = ? ORDER BY r.title`, [
-    currentUser(res).id,
-  ]);
+  const [rows] = await pool.query<RowDataPacket[]>(
+    `${ROUTE_SELECT} WHERE r.guide_id = ? ORDER BY r.title`,
+    [currentUser(res).id],
+  );
   res.json(rows);
 });
 
@@ -52,6 +53,8 @@ routesRouter.post('/', requireAuth('guide'), async (req, res) => {
       route.durationHours,
     ],
   );
-  const [rows] = await pool.query<RowDataPacket[]>(`${ROUTE_SELECT} WHERE r.id = ?`, [result.insertId]);
+  const [rows] = await pool.query<RowDataPacket[]>(`${ROUTE_SELECT} WHERE r.id = ?`, [
+    result.insertId,
+  ]);
   res.status(201).json(rows[0]);
 });

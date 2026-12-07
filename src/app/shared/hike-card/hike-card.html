@@ -1,19 +1,28 @@
 @let h = hike();
 <a class="card" [routerLink]="['/hikes', h.id]">
-  <app-hike-photo class="card__art" [mountain]="h.route.mountain" [level]="h.route.level" [seed]="h.route.id" />
+  <app-hike-photo
+    class="card__art"
+    [mountain]="h.route.mountain"
+    [level]="h.route.level"
+    [seed]="h.route.id"
+  />
 
   <div class="card__body">
     <h3 class="card__title">{{ h.route.mountain }}</h3>
     <p class="card__meta">{{ h.date | date: 'EEE d MMM' }} · {{ h.guide.name }}</p>
     <p class="card__facts">
-      <span class="badge" [class]="'badge--' + h.route.level.toLowerCase()">{{ h.route.level }}</span>
+      <span class="badge" [class]="'badge--' + h.route.level.toLowerCase()">{{
+        h.route.level
+      }}</span>
       <span>{{ h.route.durationHours }} h</span>
       <span class="card__price">{{ h.priceDt }} DT</span>
     </p>
     @if (h.spotsLeft === 0) {
       <p class="card__spots card__spots--full">Full</p>
     } @else if (h.spotsLeft <= 3) {
-      <p class="card__spots">Only {{ h.spotsLeft }} {{ h.spotsLeft === 1 ? 'spot' : 'spots' }} left</p>
+      <p class="card__spots">
+        Only {{ h.spotsLeft }} {{ h.spotsLeft === 1 ? 'spot' : 'spots' }} left
+      </p>
     }
   </div>
 </a>

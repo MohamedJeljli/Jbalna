@@ -39,6 +39,14 @@ export class HikeService {
     return this.http.post<Hike>('/api/hikes', hike);
   }
 
+  update(id: number, hike: Omit<NewHike, 'routeId'>): Observable<Hike> {
+    return this.http.patch<Hike>(`/api/hikes/${id}`, hike);
+  }
+
+  cancel(id: number): Observable<{ cancelledBookings: number }> {
+    return this.http.patch<{ cancelledBookings: number }>(`/api/hikes/${id}/cancel`, {});
+  }
+
   participants(hikeId: number): Observable<Participant[]> {
     return this.http.get<Participant[]>(`/api/hikes/${hikeId}/participants`);
   }

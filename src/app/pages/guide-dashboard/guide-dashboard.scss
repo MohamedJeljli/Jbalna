@@ -57,33 +57,6 @@
   font-weight: 600;
 }
 
-.stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-  margin: 24px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.stat {
-  display: grid;
-  gap: 4px;
-  padding: 16px;
-
-  strong {
-    color: var(--forest);
-    font-family: var(--font-heading);
-    font-size: clamp(28px, 5vw, 40px);
-    line-height: 1.1;
-  }
-}
-
-.stat__label,
-.stat__sub {
-  font-size: 14px;
-}
-
 .form-panel {
   margin-top: 24px;
   border: 2px solid var(--forest);
@@ -98,51 +71,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-}
-
-.block {
-  margin-top: 40px;
-}
-
-.block__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 16px;
-}
-
-.table-wrap {
-  overflow-x: auto;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--paper);
-}
-
-.table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 15px;
-
-  th,
-  td {
-    padding: 10px 14px;
-    border-bottom: 1px solid var(--line);
-    text-align: left;
-    white-space: nowrap;
-  }
-
-  th {
-    background: #ece5d6;
-    color: var(--forest);
-    font-size: 14px;
-  }
-
-  a {
-    color: var(--forest);
-    font-weight: 600;
-  }
 }
 
 .participants td {
@@ -204,4 +132,8 @@
 
 .review__by {
   font-size: 14px;
+}
+
+.btn--danger {
+  color: var(--terracotta-dark);
 }

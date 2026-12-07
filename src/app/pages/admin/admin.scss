@@ -1,0 +1,38 @@
+.messages {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.message {
+  display: grid;
+  gap: 8px;
+}
+
+.message__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--forest);
+
+  span {
+    font-size: 14px;
+    color: var(--slate);
+  }
+}
+
+.message__text {
+  white-space: pre-line; // keep the line breaks the sender typed
+}
+
+.message__by {
+  font-size: 14px;
+
+  a {
+    color: var(--forest);
+    font-weight: 600;
+  }
+}

@@ -16,8 +16,19 @@ import { RouterLink } from '@angular/router';
     </section>
   `,
   styles: `
-    .lost { display: grid; justify-items: start; gap: 14px; min-height: 50vh; align-content: center; }
-    .lost__actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+    .lost {
+      display: grid;
+      justify-items: start;
+      gap: 14px;
+      min-height: 50vh;
+      align-content: center;
+    }
+    .lost__actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 8px;
+    }
   `,
 })
 export class NotFound {}

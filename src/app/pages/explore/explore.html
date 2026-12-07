@@ -20,10 +20,22 @@
         </button>
       </div>
 
-      <form id="filters-form" class="form filters__form" [class.is-open]="filtersOpen()" [formGroup]="filters" (ngSubmit)="$event.preventDefault()">
+      <form
+        id="filters-form"
+        class="form filters__form"
+        [class.is-open]="filtersOpen()"
+        [formGroup]="filters"
+        (ngSubmit)="$event.preventDefault()"
+      >
         <div class="field">
           <label for="f-q">Search</label>
-          <input id="f-q" class="input" type="search" formControlName="q" placeholder="Mountain, region, trail…" />
+          <input
+            id="f-q"
+            class="input"
+            type="search"
+            formControlName="q"
+            placeholder="Mountain, region, trail…"
+          />
         </div>
 
         <div class="field">
@@ -60,12 +72,25 @@
         <div class="field">
           <label for="f-price">
             Max price:
-            {{ filters.controls.maxPrice.value < noPriceLimit ? filters.controls.maxPrice.value + ' DT' : 'any' }}
+            {{
+              filters.controls.maxPrice.value < noPriceLimit
+                ? filters.controls.maxPrice.value + ' DT'
+                : 'any'
+            }}
           </label>
-          <input id="f-price" type="range" min="20" [max]="noPriceLimit" step="5" formControlName="maxPrice" />
+          <input
+            id="f-price"
+            type="range"
+            min="20"
+            [max]="noPriceLimit"
+            step="5"
+            formControlName="maxPrice"
+          />
         </div>
 
-        <button class="btn btn--text btn--small filters__reset" type="button" (click)="reset()">Reset filters</button>
+        <button class="btn btn--text btn--small filters__reset" type="button" (click)="reset()">
+          Reset filters
+        </button>
       </form>
     </aside>
 
@@ -101,13 +126,20 @@
           <div class="skeleton row-skeleton"></div>
         </div>
       } @else if (state.error) {
-        <div class="state state--error"><p>{{ state.error }}</p></div>
+        <div class="state state--error">
+          <p>{{ state.error }}</p>
+        </div>
       } @else if (state.data?.length) {
         <ul class="results__list">
           @for (hike of state.data; track hike.id) {
             <li>
               <article class="row">
-                <app-hike-photo class="row__art" [mountain]="hike.route.mountain" [level]="hike.route.level" [seed]="hike.route.id" />
+                <app-hike-photo
+                  class="row__art"
+                  [mountain]="hike.route.mountain"
+                  [level]="hike.route.level"
+                  [seed]="hike.route.id"
+                />
                 <div class="row__main">
                   <h3 class="row__title">
                     <a [routerLink]="['/hikes', hike.id]">{{ hike.route.title }}</a>
@@ -117,7 +149,9 @@
                     <app-stars [rating]="hike.guide.rating" />
                   </p>
                   <p class="row__facts">
-                    <span class="badge" [class]="'badge--' + hike.route.level.toLowerCase()">{{ hike.route.level }}</span>
+                    <span class="badge" [class]="'badge--' + hike.route.level.toLowerCase()">{{
+                      hike.route.level
+                    }}</span>
                     <span>{{ hike.route.distanceKm }} km</span>
                     <span>{{ hike.route.durationHours }} h</span>
                     <span>{{ hike.date | date: 'EEE d MMM' }}</span>
@@ -128,9 +162,16 @@
                   @if (hike.spotsLeft === 0) {
                     <span class="pill pill--muted">Full</span>
                   } @else {
-                    <span class="row__spots">{{ hike.spotsLeft }} {{ hike.spotsLeft === 1 ? 'spot' : 'spots' }} left</span>
+                    <span class="row__spots"
+                      >{{ hike.spotsLeft }} {{ hike.spotsLeft === 1 ? 'spot' : 'spots' }} left</span
+                    >
                   }
-                  <a class="btn btn--primary btn--small" [routerLink]="['/hikes', hike.id]" [attr.aria-label]="'View ' + hike.route.title">View</a>
+                  <a
+                    class="btn btn--primary btn--small"
+                    [routerLink]="['/hikes', hike.id]"
+                    [attr.aria-label]="'View ' + hike.route.title"
+                    >View</a
+                  >
                 </div>
               </article>
             </li>

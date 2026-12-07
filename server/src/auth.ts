@@ -36,7 +36,11 @@ export function requireAuth(...roles: Role[]) {
       throw new HttpError(401, 'Your session has expired. Please log in again.');
     }
 
-    const user: AuthUser = { id: Number(payload.sub), name: payload['name'], role: payload['role'] };
+    const user: AuthUser = {
+      id: Number(payload.sub),
+      name: payload['name'],
+      role: payload['role'],
+    };
     if (roles.length > 0 && !roles.includes(user.role)) {
       throw new HttpError(403, `This action is for ${roles.join(' or ')} accounts.`);
     }
