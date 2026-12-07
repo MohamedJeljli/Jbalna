@@ -3,7 +3,7 @@ import type { RowDataPacket } from 'mysql2';
 import { currentUser, requireAuth } from '../auth.ts';
 import { pool } from '../db/pool.ts';
 import { HIKE_SELECT, toHike } from '../hike-query.ts';
-import { HttpError, requireId } from '../http-error.ts';
+import { HttpError, requireId, requireNumber, requireText } from '../http-error.ts';
 
 export const guidesRouter = Router();
 
@@ -55,6 +55,26 @@ guidesRouter.get('/', async (_req, res) => {
     `${GUIDE_SELECT} ORDER BY g.verified DESC, rating IS NULL, rating DESC, g.name`,
   );
   res.json(rows.map(toGuide));
+});
+
+// PATCH /api/guides/me  (guide)  { bio, region, languages: "Arabic, French", experienceYears }
+guidesRouter.patch('/me', requireAuth('guide'), async (req, res) => {
+  const guideId = currentUser(res).id;
+  const bio = requireText(req.body?.bio, 'Bio', 20, 2000);
+  const region = requireText(req.body?.region, 'Region', 2, 80);
+  const languages = requireText(req.body?.languages, 'Languages', 2, 160)
+    .split(',')
+    .map((language) => language.trim())
+    .filter(Boolean)
+    .join(', ');
+  const years = Math.floor(requireNumber(req.body?.experienceYears, 'Years of experience', 0, 60));
+
+  await pool.query(
+    'UPDATE users SET bio = ?, region = ?, languages = ?, experience_years = ? WHERE id = ?',
+    [bio, region, languages, years, guideId],
+  );
+  const [rows] = await pool.query<RowDataPacket[]>(`${GUIDE_SELECT} AND g.id = ?`, [guideId]);
+  res.json(toGuide(rows[0]!));
 });
 
 // GET /api/guides/me/dashboard  (guide)  -> key figures, upcoming hikes, latest reviews

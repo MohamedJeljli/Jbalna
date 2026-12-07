@@ -10,7 +10,7 @@ import { GuideDashboard, Hike, LEVELS, Level, MyRoute, Participant } from '../..
 import { ToastService } from '../../core/toast.service';
 import { Stars } from '../../shared/stars/stars';
 
-type Panel = 'hike' | 'route' | null;
+type Panel = 'hike' | 'route' | 'profile' | null;
 
 /** Guide space (wireframe 4/5): run hikes and bookings from one screen. */
 @Component({
@@ -59,6 +59,13 @@ export class GuideDashboardPage {
     description: ['', [Validators.required, Validators.minLength(20), Validators.maxLength(2000)]],
   });
 
+  protected readonly profileForm = this.fb.group({
+    bio: ['', [Validators.required, Validators.minLength(20), Validators.maxLength(2000)]],
+    region: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(80)]],
+    languages: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(160)]],
+    experienceYears: [0, [Validators.required, Validators.min(0), Validators.max(60)]],
+  });
+
   constructor() {
     this.load();
   }
@@ -83,6 +90,15 @@ export class GuideDashboardPage {
       this.hikeForm.controls.routeId.setValue(routeId ?? this.routes()[0]?.id ?? 0);
     }
     if (panel === 'route') this.routeForm.reset();
+    const guide = this.data()?.guide;
+    if (panel === 'profile' && guide) {
+      this.profileForm.reset({
+        bio: guide.bio,
+        region: guide.region,
+        languages: guide.languages.join(', '),
+        experienceYears: guide.experienceYears,
+      });
+    }
   }
 
   protected editHike(hike: Hike): void {
@@ -158,6 +174,26 @@ export class GuideDashboardPage {
         );
         this.toasts.success(`Route "${route.title}" created. Now add a date for it.`);
         this.open('hike', route.id);
+      },
+      error: (error) => {
+        this.saving.set(false);
+        this.toasts.error(apiMessage(error));
+      },
+    });
+  }
+
+  protected saveProfile(): void {
+    if (this.profileForm.invalid) {
+      this.profileForm.markAllAsTouched();
+      return;
+    }
+    this.saving.set(true);
+    this.guides.updateProfile(this.profileForm.getRawValue()).subscribe({
+      next: (guide) => {
+        this.saving.set(false);
+        this.panel.set(null);
+        this.data.update((d) => (d ? { ...d, guide } : d));
+        this.toasts.success('Profile updated.');
       },
       error: (error) => {
         this.saving.set(false);

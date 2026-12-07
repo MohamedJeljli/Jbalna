@@ -24,16 +24,29 @@
           @if (!d.guide.verified) {
             <p class="pending">Your profile is waiting for verification by the Jbalna team.</p>
           }
+          @if (!d.guide.bio) {
+            <p class="pending">Complete your profile so hikers know who you are.</p>
+          }
         </div>
-        <!-- 2. Main action, always visible -->
-        <button
-          class="btn btn--primary"
-          type="button"
-          (click)="open('hike')"
-          [attr.aria-expanded]="panel() === 'hike'"
-        >
-          + New hike
-        </button>
+        <div class="dash__head-actions">
+          <button
+            class="btn btn--outline"
+            type="button"
+            (click)="open('profile')"
+            [attr.aria-expanded]="panel() === 'profile'"
+          >
+            Edit profile
+          </button>
+          <!-- 2. Main action, always visible -->
+          <button
+            class="btn btn--primary"
+            type="button"
+            (click)="open('hike')"
+            [attr.aria-expanded]="panel() === 'hike'"
+          >
+            + New hike
+          </button>
+        </div>
       </header>
 
       <!-- 3. Key figures -->
@@ -53,6 +66,63 @@
           >
         </li>
       </ul>
+
+      <!-- Profile form -->
+      @if (panel() === 'profile') {
+        <section class="panel form-panel" aria-labelledby="profile-title">
+          <h2 id="profile-title" class="form-panel__title">Your public profile</h2>
+          <form class="form" [formGroup]="profileForm" (ngSubmit)="saveProfile()" novalidate>
+            <div class="field">
+              <label for="p-bio">About you</label>
+              <textarea
+                id="p-bio"
+                class="input"
+                formControlName="bio"
+                placeholder="Your experience, your mountains, what hikers can expect with you…"
+              ></textarea>
+              @if (profileForm.controls.bio.touched && profileForm.controls.bio.invalid) {
+                <span class="field__error">Between 20 and 2000 characters.</span>
+              }
+            </div>
+            <div class="form-row">
+              <div class="field">
+                <label for="p-region">Region</label>
+                <input id="p-region" class="input" type="text" formControlName="region" />
+                @if (profileForm.controls.region.touched && profileForm.controls.region.invalid) {
+                  <span class="field__error">Which region do you guide in?</span>
+                }
+              </div>
+              <div class="field">
+                <label for="p-languages">Languages (separated by commas)</label>
+                <input id="p-languages" class="input" type="text" formControlName="languages" />
+              </div>
+              <div class="field">
+                <label for="p-years">Years of experience</label>
+                <input
+                  id="p-years"
+                  class="input"
+                  type="number"
+                  min="0"
+                  max="60"
+                  formControlName="experienceYears"
+                />
+                @if (
+                  profileForm.controls.experienceYears.touched &&
+                  profileForm.controls.experienceYears.invalid
+                ) {
+                  <span class="field__error">Between 0 and 60.</span>
+                }
+              </div>
+            </div>
+            <div class="form-panel__actions">
+              <button class="btn btn--primary" type="submit" [disabled]="saving()">
+                {{ saving() ? 'Saving…' : 'Save profile' }}
+              </button>
+              <button class="btn btn--text" type="button" (click)="panel.set(null)">Cancel</button>
+            </div>
+          </form>
+        </section>
+      }
 
       <!-- New hike form -->
       @if (panel() === 'hike') {

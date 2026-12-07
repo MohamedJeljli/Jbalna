@@ -164,3 +164,48 @@ describe('community', () => {
     assert.ok(!body.some((p: { id: number }) => p.id === postId || p.id === other.body.id));
   });
 });
+
+describe('guide profile', () => {
+  const profile = {
+    bio: 'Mountain leader in Zaghouan for eight years, first-aid trained.',
+    region: 'Zaghouan',
+    languages: 'Arabic,  French , English,',
+    experienceYears: 9,
+  };
+
+  test('a guide updates their profile and it shows on the public page', async () => {
+    const { status, body } = await call('PATCH', '/guides/me', 'amira', profile);
+    assert.equal(status, 200);
+    assert.deepEqual(body.languages, ['Arabic', 'French', 'English']);
+    const pub = await call('GET', `/guides/${body.id}`);
+    assert.equal(pub.body.experienceYears, 9);
+  });
+
+  test('a too short bio is refused', async () => {
+    const { status } = await call('PATCH', '/guides/me', 'amira', { ...profile, bio: 'Hi' });
+    assert.equal(status, 400);
+  });
+
+  test('a hiker has no guide profile to edit', async () => {
+    assert.equal((await call('PATCH', '/guides/me', 'sami', profile)).status, 403);
+  });
+});
+
+describe('rate limits', () => {
+  test('the 11th wrong password in a row is blocked', async () => {
+    const attempt = () =>
+      call('POST', '/auth/login', undefined, { email: 'nobody@jbalna.tn', password: 'guess' });
+    for (let i = 0; i < 10; i++) assert.equal((await attempt()).status, 401);
+    assert.equal((await attempt()).status, 429);
+  });
+
+  test('a member cannot post more than 5 messages a minute', async () => {
+    for (let i = 1; i <= 5; i++) {
+      assert.equal(
+        (await call('POST', '/community', 'karim', { body: `Message ${i}` })).status,
+        201,
+      );
+    }
+    assert.equal((await call('POST', '/community', 'karim', { body: 'Message 6' })).status, 429);
+  });
+});

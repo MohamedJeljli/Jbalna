@@ -3,6 +3,7 @@ import type { ResultSetHeader, RowDataPacket } from 'mysql2';
 import { currentUser, requireAuth } from '../auth.ts';
 import { pool } from '../db/pool.ts';
 import { HttpError, requireId, requireText } from '../http-error.ts';
+import { rateLimit } from '../rate-limit.ts';
 
 export const communityRouter = Router();
 
@@ -48,8 +49,16 @@ communityRouter.get('/', async (_req, res) => {
   );
 });
 
+// Against spam: 5 messages per member per minute.
+const postLimit = rateLimit({
+  max: 5,
+  windowMs: 60_000,
+  key: (_req, res) => String(currentUser(res).id),
+  message: 'You are posting too fast. Please wait a minute.',
+});
+
 // POST /api/community  (logged in)  { body, parentId? }  -> a new post, or a reply to a post
-communityRouter.post('/', requireAuth(), async (req, res) => {
+communityRouter.post('/', requireAuth(), postLimit, async (req, res) => {
   const user = currentUser(res);
   const body = requireText(req.body?.body, 'Message', 2, 1000);
   let parentId: number | null = null;

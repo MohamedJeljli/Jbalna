@@ -1,5 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { filter } from 'rxjs';
 import { AuthService } from '../../core/auth.service';
 import { ToastService } from '../../core/toast.service';
 
@@ -30,6 +32,16 @@ export class Header {
     return links;
   });
 
+  constructor() {
+    // Close the phone menu once a link has taken us to another page.
+    this.router.events
+      .pipe(
+        filter((event) => event instanceof NavigationEnd),
+        takeUntilDestroyed(),
+      )
+      .subscribe(() => this.closeMenu());
+  }
+
   protected readonly firstName = computed(() => this.auth.user()?.name.split(' ')[0] ?? '');
 
   protected toggleMenu(): void {
@@ -41,6 +53,7 @@ export class Header {
   }
 
   protected logout(): void {
+    this.closeMenu();
     this.auth.logout();
     this.toasts.success('You are logged out. See you on the trail!');
     this.router.navigateByUrl('/');

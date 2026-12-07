@@ -429,6 +429,7 @@ fieldset.field {
 
 textarea.input {
   min-height: 120px;
+  font: inherit; // browsers give textareas a monospace font by default
   resize: vertical;
 }
 

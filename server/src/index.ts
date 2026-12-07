@@ -1,3 +1,4 @@
+import compression from 'compression';
 import cors from 'cors';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { existsSync } from 'node:fs';
@@ -14,6 +15,7 @@ import { pool } from './db/pool.ts';
 import { HttpError } from './http-error.ts';
 
 const app = express();
+app.use(compression()); // gzip the answers: the JS bundle shrinks about 4 times
 app.use(cors());
 app.use(express.json({ limit: '100kb' }));
 

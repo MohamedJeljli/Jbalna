@@ -15,6 +15,15 @@ export class GuideService {
     return this.http.get<GuideProfile>(`/api/guides/${id}`);
   }
 
+  updateProfile(profile: {
+    bio: string;
+    region: string;
+    languages: string;
+    experienceYears: number;
+  }): Observable<Guide> {
+    return this.http.patch<Guide>('/api/guides/me', profile);
+  }
+
   dashboard(): Observable<GuideDashboard> {
     return this.http.get<GuideDashboard>('/api/guides/me/dashboard');
   }

@@ -4,6 +4,7 @@ import type { ResultSetHeader, RowDataPacket } from 'mysql2';
 import { currentUser, requireAuth, signToken, type AuthUser } from '../auth.ts';
 import { pool } from '../db/pool.ts';
 import { HttpError, requireEmail, requireOneOf, requireText } from '../http-error.ts';
+import { rateLimit } from '../rate-limit.ts';
 
 export const authRouter = Router();
 
@@ -34,8 +35,16 @@ authRouter.post('/register', async (req, res) => {
   res.status(201).json(session({ id: result.insertId, name, email, role }));
 });
 
+// Against password guessing: 10 tries per account and per address every 15 minutes.
+const loginLimit = rateLimit({
+  max: 10,
+  windowMs: 15 * 60_000,
+  key: (req) => `${req.ip}|${String(req.body?.email ?? '').toLowerCase()}`,
+  message: 'Too many login attempts. Please wait 15 minutes and try again.',
+});
+
 // POST /api/auth/login  { email, password }
-authRouter.post('/login', async (req, res) => {
+authRouter.post('/login', loginLimit, async (req, res) => {
   const email = requireEmail(req.body?.email);
   const password = requireText(req.body?.password, 'Password', 1, 72);
 

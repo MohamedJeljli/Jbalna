@@ -51,6 +51,12 @@
   gap: 16px;
 }
 
+.dash__head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .pending {
   margin-top: 8px;
   color: var(--terracotta-dark);

@@ -30,7 +30,7 @@ We did not use a UI library. The styles are written by hand in SCSS to match the
 - Guides (`/guides`) and guide profile (`/guides/:id`): list of guides with a language filter, then bio, upcoming hikes and reviews
 - Sign up and log in (`/signup`, `/login`): the user picks a role, hiker or guide
 - My bookings (`/my-bookings`, hikers only): upcoming bookings with cancel, past hikes with "Leave a review"
-- Guide dashboard (`/dashboard`, guides only): numbers, upcoming hikes with the list of participants, create a route, publish, edit or cancel a hike (cancelling also cancels its bookings, and hikers see "Cancelled by the guide")
+- Guide dashboard (`/dashboard`, guides only): numbers, upcoming hikes with the list of participants, create a route, publish, edit or cancel a hike (cancelling also cancels its bookings, and hikers see "Cancelled by the guide"), edit the public profile (bio, region, languages, experience)
 - Community (`/community`): everyone can read; logged-in hikers, guides and admins write posts and reply to them. Authors delete their own messages, the admin can delete any.
 - About and FAQ (`/about`)
 - Contact (`/contact`): the messages are saved in the database
@@ -109,6 +109,18 @@ npm run format        # format every file
 npm run format:check  # only check, changes nothing
 ```
 
+and checked with ESLint (`eslint.config.js`, the angular-eslint rules, accessibility rules included):
+
+```bash
+npm run lint
+```
+
+## Security and performance
+
+- Login is limited to 10 tries per account every 15 minutes, and community posts to 5 per minute (`server/src/rate-limit.ts`).
+- The API compresses its answers with gzip, which divides the size of the JS bundle by about 4.
+- Lighthouse mobile, performance: home 66 → 96, explore 65 → 86 (accessibility, best practices and SEO: 100).
+
 ## Folders
 
 ```
@@ -140,6 +152,7 @@ server/src/db/     the SQL schema and the script that fills the database
 | GET | `/api/guides` | everyone | list of guides |
 | GET | `/api/guides/:id` | everyone | guide profile |
 | GET | `/api/guides/me/dashboard` | guide | data for the dashboard |
+| PATCH | `/api/guides/me` | guide | edit my public profile |
 | POST | `/api/bookings` | hiker | book a hike |
 | GET | `/api/bookings/mine` | hiker | my bookings |
 | PATCH | `/api/bookings/:id/cancel` | hiker | cancel a booking |

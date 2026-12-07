@@ -16,7 +16,8 @@ import { MountainArt } from '../mountain-art/mountain-art';
         [src]="p.small"
         [alt]="p.alt"
         [style.object-position]="p.focus"
-        loading="lazy"
+        [attr.loading]="eager() ? 'eager' : 'lazy'"
+        [attr.fetchpriority]="eager() ? 'high' : null"
         decoding="async"
       />
     } @else {
@@ -45,6 +46,8 @@ export class HikePhoto {
   readonly level = input.required<Level>();
   /** Only used by the illustration, to vary its shape. */
   readonly seed = input(0);
+  /** For the first picture of a page, seen without scrolling: load it at once, not lazily. */
+  readonly eager = input(false);
 
   protected readonly photo = computed(() => coverOf(this.mountain(), this.level()));
 }

@@ -31,7 +31,7 @@
       </svg>
     </button>
 
-    <div id="main-menu" class="header__menu" [class.is-open]="menuOpen()" (click)="closeMenu()">
+    <div id="main-menu" class="header__menu" [class.is-open]="menuOpen()">
       <nav class="header__nav" aria-label="Main">
         @for (link of links(); track link.path) {
           <a [routerLink]="link.path" routerLinkActive="is-active" ariaCurrentWhenActive="page">{{
