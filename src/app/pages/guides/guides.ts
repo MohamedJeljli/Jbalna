@@ -4,11 +4,12 @@ import { RouterLink } from '@angular/router';
 import { GuideService } from '../../core/guide.service';
 import { LOADING, load } from '../../core/load';
 import { Stars } from '../../shared/stars/stars';
+import { TranslatePipe } from '../../core/i18n/i18n';
 
 /** All guides, with a language filter (the tourist journey of the 3-click rule). */
 @Component({
   selector: 'app-guides',
-  imports: [RouterLink, Stars],
+  imports: [TranslatePipe, RouterLink, Stars],
   templateUrl: './guides.html',
   styleUrl: './guides.scss',
 })

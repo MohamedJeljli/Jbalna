@@ -4,10 +4,12 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/ro
 import { filter } from 'rxjs';
 import { AuthService } from '../../core/auth.service';
 import { ToastService } from '../../core/toast.service';
+import { marker, t } from '../../core/i18n/i18n';
+import { TranslatePipe } from '../../core/i18n/i18n';
 
 @Component({
   selector: 'app-header',
-  imports: [RouterLink, RouterLinkActive],
+  imports: [TranslatePipe, RouterLink, RouterLinkActive],
   templateUrl: './header.html',
   styleUrl: './header.scss',
 })
@@ -20,15 +22,15 @@ export class Header {
   /** Main menu, plus the personal space of the logged-in user. */
   protected readonly links = computed(() => {
     const links = [
-      { path: '/explore', label: 'Explore' },
-      { path: '/guides', label: 'Guides' },
-      { path: '/community', label: 'Community' },
-      { path: '/about', label: 'About' },
+      { path: '/explore', label: marker('Explore') },
+      { path: '/guides', label: marker('Guides') },
+      { path: '/community', label: marker('Community') },
+      { path: '/about', label: marker('About') },
     ];
     const role = this.auth.user()?.role;
-    if (role === 'hiker') links.push({ path: '/my-bookings', label: 'My bookings' });
-    if (role === 'guide') links.push({ path: '/dashboard', label: 'Dashboard' });
-    if (role === 'admin') links.push({ path: '/admin', label: 'Admin' });
+    if (role === 'hiker') links.push({ path: '/my-bookings', label: marker('My bookings') });
+    if (role === 'guide') links.push({ path: '/dashboard', label: marker('Dashboard') });
+    if (role === 'admin') links.push({ path: '/admin', label: marker('Admin') });
     return links;
   });
 
@@ -55,7 +57,7 @@ export class Header {
   protected logout(): void {
     this.closeMenu();
     this.auth.logout();
-    this.toasts.success('You are logged out. See you on the trail!');
+    this.toasts.success(t('You are logged out. See you on the trail!'));
     this.router.navigateByUrl('/');
   }
 }

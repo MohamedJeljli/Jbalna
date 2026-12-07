@@ -1,3 +1,4 @@
+import { marker } from './i18n/i18n';
 import { Level } from './models';
 
 /** A photo of public/photos, in two sizes. */
@@ -22,37 +23,49 @@ interface MountainPhotos {
 const MOUNTAINS: Record<string, MountainPhotos> = {
   zaghouan: {
     photos: [
-      photo('zaghouan-1', 'Sunrise from the ridge of Djebel Zaghouan', 'center 40%'),
-      photo('zaghouan-2', 'A break on the way up to the Zaghouan summit', 'center 55%'),
-      photo('zaghouan-3', 'At the summit sign of Djebel Zaghouan, 1,295 m', 'center 62%'),
-      photo('zaghouan-4', 'The summit sign of Djebel Zaghouan under the clouds', 'center 62%'),
-      photo('zaghouan-5', 'The forest track at the start of the Zaghouan trail', 'center 60%'),
-      photo('zaghouan-6', 'The slopes of Djebel Zaghouan', 'center 60%'),
+      photo('zaghouan-1', marker('Sunrise from the ridge of Djebel Zaghouan'), 'center 40%'),
+      photo('zaghouan-2', marker('A break on the way up to the Zaghouan summit'), 'center 55%'),
+      photo('zaghouan-3', marker('At the summit sign of Djebel Zaghouan, 1,295 m'), 'center 62%'),
+      photo(
+        'zaghouan-4',
+        marker('The summit sign of Djebel Zaghouan under the clouds'),
+        'center 62%',
+      ),
+      photo(
+        'zaghouan-5',
+        marker('The forest track at the start of the Zaghouan trail'),
+        'center 60%',
+      ),
+      photo('zaghouan-6', marker('The slopes of Djebel Zaghouan'), 'center 60%'),
     ],
   },
   ressas: {
     photos: [
-      photo('ressas-1', 'On the ridge path of Djebel Ressas at sunset', 'center 55%'),
-      photo('ressas-2', 'The summit marker of Djebel Ressas at dusk, 795 m', 'center 45%'),
-      photo('ressas-3', 'Two hikers at the summit marker of Djebel Ressas', 'center 38%'),
+      photo('ressas-1', marker('On the ridge path of Djebel Ressas at sunset'), 'center 55%'),
+      photo('ressas-2', marker('The summit marker of Djebel Ressas at dusk, 795 m'), 'center 45%'),
+      photo('ressas-3', marker('Two hikers at the summit marker of Djebel Ressas'), 'center 38%'),
       photo(
         'ressas-4',
-        'In front of an old mine entrance at the foot of Djebel Ressas',
+        marker('In front of an old mine entrance at the foot of Djebel Ressas'),
         'center 45%',
       ),
-      photo('ressas-5', 'The Ressas summit at night, above the lights of Tunis', 'center 60%'),
-      photo('ressas-6', 'Evening light at the top of Djebel Ressas', 'center 45%'),
+      photo(
+        'ressas-5',
+        marker('The Ressas summit at night, above the lights of Tunis'),
+        'center 60%',
+      ),
+      photo('ressas-6', marker('Evening light at the top of Djebel Ressas'), 'center 45%'),
     ],
     covers: { Easy: 3 },
   },
   bargou: {
-    photos: [photo('bargou-1', 'The rock arch above the Bargou valley', 'center 45%')],
+    photos: [photo('bargou-1', marker('The rock arch above the Bargou valley'), 'center 45%')],
   },
   serj: {
     photos: [
-      photo('serj-1', 'The ridge of Djebel Serj above the haze', 'center 60%'),
-      photo('serj-2', 'Climbing the rocky slope of Djebel Serj', 'center 50%'),
-      photo('serj-3', 'A rest on the Serj plateau, above a sea of clouds', 'center 75%'),
+      photo('serj-1', marker('The ridge of Djebel Serj above the haze'), 'center 60%'),
+      photo('serj-2', marker('Climbing the rocky slope of Djebel Serj'), 'center 50%'),
+      photo('serj-3', marker('A rest on the Serj plateau, above a sea of clouds'), 'center 75%'),
     ],
   },
 };

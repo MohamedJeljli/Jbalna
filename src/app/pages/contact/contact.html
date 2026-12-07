@@ -1,30 +1,40 @@
 <div class="container page layout">
   <header class="intro">
-    <p class="eyebrow">Contact</p>
-    <h1>Talk to the Jbalna team</h1>
+    <p class="eyebrow">{{ 'Contact' | t }}</p>
+    <h1>{{ 'Talk to the Jbalna team' | t }}</h1>
     <p class="lead">
-      A question about a hike, a problem with a booking, or you want to guide with us? Write to us,
-      we answer within two days.
+      {{
+        'A question about a hike, a problem with a booking, or you want to guide with us? Write to us, we answer within two days.'
+          | t
+      }}
     </p>
     <ul class="facts">
-      <li><strong>Email</strong> contact&#64;jbalna.tn</li>
-      <li><strong>Based in</strong> Tunis, Tunisia</li>
-      <li><strong>Hours</strong> Monday to Friday, 9:00 to 17:00</li>
+      <li>
+        <strong>{{ 'Email' | t }}</strong> contact&#64;jbalna.tn
+      </li>
+      <li>
+        <strong>{{ 'Based in' | t }}</strong> {{ 'Tunis, Tunisia' | t }}
+      </li>
+      <li>
+        <strong>{{ 'Hours' | t }}</strong> {{ 'Monday to Friday, 9:00 to 17:00' | t }}
+      </li>
     </ul>
   </header>
 
   <section class="panel" aria-labelledby="form-title">
-    <h2 id="form-title" class="form-title">Send us a message</h2>
+    <h2 id="form-title" class="form-title">{{ 'Send us a message' | t }}</h2>
 
     @if (sent()) {
       <div class="sent" role="status">
         <p class="sent__icon" aria-hidden="true">✓</p>
         <p>
-          <strong>Thank you, {{ form.controls.name.value.split(' ')[0] }}!</strong> Your message has
-          reached us.
+          <strong>{{
+            'Thank you, {name}!' | t: { name: form.controls.name.value.split(' ')[0] }
+          }}</strong>
+          {{ 'Your message has reached us.' | t }}
         </p>
         <button class="btn btn--outline" type="button" (click)="another()">
-          Send another message
+          {{ 'Send another message' | t }}
         </button>
       </div>
     } @else {
@@ -34,7 +44,7 @@
         }
         <div class="form-row">
           <div class="field">
-            <label for="c-name">Name</label>
+            <label for="c-name">{{ 'Name' | t }}</label>
             <input
               id="c-name"
               class="input"
@@ -43,11 +53,11 @@
               autocomplete="name"
             />
             @if (form.controls.name.touched && form.controls.name.invalid) {
-              <span class="field__error">Please enter your name.</span>
+              <span class="field__error">{{ 'Please enter your name.' | t }}</span>
             }
           </div>
           <div class="field">
-            <label for="c-email">Email</label>
+            <label for="c-email">{{ 'Email' | t }}</label>
             <input
               id="c-email"
               class="input"
@@ -56,20 +66,20 @@
               autocomplete="email"
             />
             @if (form.controls.email.touched && form.controls.email.invalid) {
-              <span class="field__error">Please enter a valid email address.</span>
+              <span class="field__error">{{ 'Please enter a valid email address.' | t }}</span>
             }
           </div>
         </div>
         <div class="field">
-          <label for="c-subject">Subject</label>
+          <label for="c-subject">{{ 'Subject' | t }}</label>
           <select id="c-subject" class="input" formControlName="subject">
             @for (subject of subjects; track subject) {
-              <option [value]="subject">{{ subject }}</option>
+              <option [value]="subject">{{ subject | t }}</option>
             }
           </select>
         </div>
         <div class="field">
-          <label for="c-message">Message</label>
+          <label for="c-message">{{ 'Message' | t }}</label>
           <textarea
             id="c-message"
             class="input"
@@ -78,11 +88,11 @@
           ></textarea>
           <span class="field__hint">{{ form.controls.message.value.length }} / 2000</span>
           @if (form.controls.message.touched && form.controls.message.invalid) {
-            <span class="field__error">Your message needs at least 10 characters.</span>
+            <span class="field__error">{{ 'Your message needs at least 10 characters.' | t }}</span>
           }
         </div>
         <button class="btn btn--primary" type="submit" [disabled]="sending()">
-          {{ sending() ? 'Sending…' : 'Send message' }}
+          {{ (sending() ? 'Sending…' : 'Send message') | t }}
         </button>
       </form>
     }

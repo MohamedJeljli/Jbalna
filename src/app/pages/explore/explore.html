@@ -1,14 +1,14 @@
 <div class="container page">
   <header class="page-head">
-    <p class="eyebrow">Explore</p>
-    <h1>Hikes with local guides</h1>
+    <p class="eyebrow">{{ 'Explore' | t }}</p>
+    <h1>{{ 'Hikes with local guides' | t }}</h1>
   </header>
 
   <div class="layout">
     <!-- 1. Filters -->
     <aside class="filters panel" aria-labelledby="filters-title">
       <div class="filters__head">
-        <h2 id="filters-title" class="filters__title">Filters</h2>
+        <h2 id="filters-title" class="filters__title">{{ 'Filters' | t }}</h2>
         <button
           class="btn btn--outline btn--small filters__toggle"
           type="button"
@@ -16,7 +16,7 @@
           [attr.aria-expanded]="filtersOpen()"
           (click)="toggleFilters()"
         >
-          {{ filtersOpen() ? 'Hide' : 'Show' }}
+          {{ (filtersOpen() ? 'Hide' : 'Show') | t }}
         </button>
       </div>
 
@@ -28,20 +28,20 @@
         (ngSubmit)="$event.preventDefault()"
       >
         <div class="field">
-          <label for="f-q">Search</label>
+          <label for="f-q">{{ 'Search' | t }}</label>
           <input
             id="f-q"
             class="input"
             type="search"
             formControlName="q"
-            placeholder="Mountain, region, trail…"
+            [placeholder]="'Mountain, region, trail…' | t"
           />
         </div>
 
         <div class="field">
-          <label for="f-mountain">Mountain</label>
+          <label for="f-mountain">{{ 'Mountain' | t }}</label>
           <select id="f-mountain" class="input" formControlName="mountain">
-            <option value="">All mountains</option>
+            <option value="">{{ 'All mountains' | t }}</option>
             @for (mountain of mountains(); track mountain) {
               <option [value]="mountain">{{ mountain }}</option>
             }
@@ -49,34 +49,33 @@
         </div>
 
         <fieldset class="field">
-          <legend>Level</legend>
+          <legend>{{ 'Level' | t }}</legend>
           <div class="levels">
             <label class="level-option">
               <input type="radio" formControlName="level" value="" />
-              <span>All</span>
+              <span>{{ 'All' | t }}</span>
             </label>
             @for (level of levels; track level) {
               <label class="level-option">
                 <input type="radio" formControlName="level" [value]="level" />
-                <span>{{ level }}</span>
+                <span>{{ level | t }}</span>
               </label>
             }
           </div>
         </fieldset>
 
         <div class="field">
-          <label for="f-date">Date</label>
+          <label for="f-date">{{ 'Date' | t }}</label>
           <input id="f-date" class="input" type="date" formControlName="date" [min]="today" />
         </div>
 
         <div class="field">
           <label for="f-price">
-            Max price:
-            {{
-              filters.controls.maxPrice.value < noPriceLimit
-                ? filters.controls.maxPrice.value + ' DT'
-                : 'any'
-            }}
+            @if (filters.controls.maxPrice.value < noPriceLimit) {
+              {{ 'Max price: {n} DT' | t: { n: filters.controls.maxPrice.value } }}
+            } @else {
+              {{ 'Max price: any' | t }}
+            }
           </label>
           <input
             id="f-price"
@@ -89,7 +88,7 @@
         </div>
 
         <button class="btn btn--text btn--small filters__reset" type="button" (click)="reset()">
-          Reset filters
+          {{ 'Reset filters' | t }}
         </button>
       </form>
     </aside>
@@ -100,11 +99,11 @@
       <div class="results__head">
         <h2 id="results-title" class="results__title" aria-live="polite">
           @if (state.loading) {
-            Searching…
+            {{ 'Searching…' | t }}
           } @else if (state.data) {
-            {{ state.data.length }} {{ state.data.length === 1 ? 'hike' : 'hikes' }}
+            {{ (state.data.length === 1 ? '1 hike' : '{n} hikes') | t: { n: state.data.length } }}
           } @else {
-            Hikes
+            {{ 'Hikes' | t }}
           }
         </h2>
         <button
@@ -113,15 +112,15 @@
           (click)="showMap.set(!showMap())"
           [attr.aria-pressed]="showMap()"
         >
-          {{ showMap() ? 'Hide map' : 'Show map' }}
+          {{ (showMap() ? 'Hide map' : 'Show map') | t }}
         </button>
         <div class="results__sort" [formGroup]="filters">
-          <label for="f-sort">Sort by</label>
+          <label for="f-sort">{{ 'Sort by' | t }}</label>
           <select id="f-sort" class="input" formControlName="sort">
-            <option value="date">Date</option>
-            <option value="price">Price</option>
-            <option value="rating">Guide rating</option>
-            <option value="popular">Popularity</option>
+            <option value="date">{{ 'Date' | t }}</option>
+            <option value="price">{{ 'Price' | t }}</option>
+            <option value="rating">{{ 'Guide rating' | t }}</option>
+            <option value="popular">{{ 'Popularity' | t }}</option>
           </select>
         </div>
       </div>
@@ -163,27 +162,28 @@
                   </p>
                   <p class="row__facts">
                     <span class="badge" [class]="'badge--' + hike.route.level.toLowerCase()">{{
-                      hike.route.level
+                      hike.route.level | t
                     }}</span>
-                    <span>{{ hike.route.distanceKm }} km</span>
-                    <span>{{ hike.route.durationHours }} h</span>
+                    <span>{{ '{n} km' | t: { n: hike.route.distanceKm } }}</span>
+                    <span>{{ '{n} h' | t: { n: hike.route.durationHours } }}</span>
                     <span>{{ hike.date | date: 'EEE d MMM' }}</span>
                   </p>
                 </div>
                 <div class="row__side">
-                  <p class="row__price">{{ hike.priceDt }} DT</p>
+                  <p class="row__price">{{ '{n} DT' | t: { n: hike.priceDt } }}</p>
                   @if (hike.spotsLeft === 0) {
-                    <span class="pill pill--muted">Full</span>
+                    <span class="pill pill--muted">{{ 'Full' | t }}</span>
                   } @else {
-                    <span class="row__spots"
-                      >{{ hike.spotsLeft }} {{ hike.spotsLeft === 1 ? 'spot' : 'spots' }} left</span
-                    >
+                    <span class="row__spots">{{
+                      (hike.spotsLeft === 1 ? '1 spot left' : '{n} spots left')
+                        | t: { n: hike.spotsLeft }
+                    }}</span>
                   }
                   <a
                     class="btn btn--primary btn--small"
                     [routerLink]="['/hikes', hike.id]"
-                    [attr.aria-label]="'View ' + hike.route.title"
-                    >View</a
+                    [attr.aria-label]="'View {title}' | t: { title: hike.route.title }"
+                    >{{ 'View' | t }}</a
                   >
                 </div>
               </article>
@@ -192,8 +192,10 @@
         </ul>
       } @else {
         <div class="state">
-          <p>No hike matches these filters.</p>
-          <button class="btn btn--outline" type="button" (click)="reset()">Reset filters</button>
+          <p>{{ 'No hike matches these filters.' | t }}</p>
+          <button class="btn btn--outline" type="button" (click)="reset()">
+            {{ 'Reset filters' | t }}
+          </button>
         </div>
       }
     </section>

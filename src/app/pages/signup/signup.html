@@ -1,6 +1,6 @@
 <div class="container page auth">
   <section class="panel auth__card" aria-labelledby="signup-title">
-    <h1 id="signup-title">Create your account</h1>
+    <h1 id="signup-title">{{ 'Create your account' | t }}</h1>
 
     <form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
       @if (error()) {
@@ -9,7 +9,7 @@
 
       <!-- 1. The role sets the account type -->
       <fieldset class="field">
-        <legend>I am a…</legend>
+        <legend>{{ 'I am a…' | t }}</legend>
         <div class="roles">
           <label class="role">
             <input type="radio" formControlName="role" value="hiker" />
@@ -27,8 +27,8 @@
                 <circle cx="11" cy="11" r="7" />
                 <path d="M16.5 16.5L21 21" />
               </svg>
-              Hiker
-              <small>I want to book hikes</small>
+              {{ 'Hiker' | t }}
+              <small>{{ 'I want to book hikes' | t }}</small>
             </span>
           </label>
           <label class="role">
@@ -50,8 +50,8 @@
                 />
                 <path d="M8.5 12l2.5 2.5 4.5-5" />
               </svg>
-              Guide
-              <small>I want to publish hikes</small>
+              {{ 'Guide' | t }}
+              <small>{{ 'I want to publish hikes' | t }}</small>
             </span>
           </label>
         </div>
@@ -59,23 +59,25 @@
 
       <!-- 2. Three fields only -->
       <div class="field">
-        <label for="name">Full name</label>
+        <label for="name">{{ 'Full name' | t }}</label>
         <input id="name" class="input" type="text" formControlName="name" autocomplete="name" />
         @if (form.controls.name.touched && form.controls.name.invalid) {
-          <span class="field__error">Please enter your name (at least 2 characters).</span>
+          <span class="field__error">{{
+            'Please enter your name (at least 2 characters).' | t
+          }}</span>
         }
       </div>
 
       <div class="field">
-        <label for="email">Email</label>
+        <label for="email">{{ 'Email' | t }}</label>
         <input id="email" class="input" type="email" formControlName="email" autocomplete="email" />
         @if (form.controls.email.touched && form.controls.email.invalid) {
-          <span class="field__error">Please enter a valid email address.</span>
+          <span class="field__error">{{ 'Please enter a valid email address.' | t }}</span>
         }
       </div>
 
       <div class="field">
-        <label for="password">Password</label>
+        <label for="password">{{ 'Password' | t }}</label>
         <input
           id="password"
           class="input"
@@ -84,22 +86,22 @@
           autocomplete="new-password"
           aria-describedby="password-hint"
         />
-        <span id="password-hint" class="field__hint">At least 8 characters.</span>
+        <span id="password-hint" class="field__hint">{{ 'At least 8 characters.' | t }}</span>
         @if (form.controls.password.touched && form.controls.password.invalid) {
-          <span class="field__error">Your password needs at least 8 characters.</span>
+          <span class="field__error">{{ 'Your password needs at least 8 characters.' | t }}</span>
         }
       </div>
 
       <button class="btn btn--primary" type="submit" [disabled]="pending()">
-        {{ pending() ? 'Creating your account…' : 'Create account' }}
+        {{ (pending() ? 'Creating your account…' : 'Create account') | t }}
       </button>
     </form>
 
     <p class="auth__switch">
-      Have an account?
-      <a routerLink="/login" [queryParams]="returnUrl() ? { returnUrl: returnUrl() } : {}"
-        >Log in</a
-      >
+      {{ 'Have an account?' | t }}
+      <a routerLink="/login" [queryParams]="returnUrl() ? { returnUrl: returnUrl() } : {}">{{
+        'Log in' | t
+      }}</a>
     </p>
   </section>
 </div>

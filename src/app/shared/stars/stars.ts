@@ -1,19 +1,23 @@
 import { Component, computed, input } from '@angular/core';
+import { TranslatePipe, t } from '../../core/i18n/i18n';
 
 /** Read-only rating: "★ 4.7 (12 reviews)", or "New guide" when there is no review yet. */
 @Component({
   selector: 'app-stars',
+  imports: [TranslatePipe],
   template: `
     @if (rating() !== null) {
       <span class="stars" [attr.aria-label]="label()">
         <span class="star" aria-hidden="true">★</span>
         <strong>{{ rating() }}</strong>
         @if (count() !== null) {
-          <span class="count">({{ count() }} {{ count() === 1 ? 'review' : 'reviews' }})</span>
+          <span class="count"
+            >({{ (count() === 1 ? '1 review' : '{n} reviews') | t: { n: count()! } }})</span
+          >
         }
       </span>
     } @else {
-      <span class="stars count">New guide</span>
+      <span class="stars count">{{ 'New guide' | t }}</span>
     }
   `,
   styles: `
@@ -38,6 +42,9 @@ export class Stars {
 
   protected readonly label = computed(() => {
     const count = this.count();
-    return `Rated ${this.rating()} out of 5` + (count === null ? '' : ` from ${count} reviews`);
+    const rating = this.rating() ?? 0;
+    return count === null
+      ? t('Rated {rating} out of 5', { rating })
+      : t('Rated {rating} out of 5 from {count} reviews', { rating, count });
   });
 }

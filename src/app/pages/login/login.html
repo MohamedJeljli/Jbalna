@@ -1,7 +1,7 @@
 <div class="container page auth">
   <section class="panel auth__card" aria-labelledby="login-title">
-    <h1 id="login-title">Log in</h1>
-    <p class="auth__intro">Good to see you again. Your next summit is waiting.</p>
+    <h1 id="login-title">{{ 'Log in' | t }}</h1>
+    <p class="auth__intro">{{ 'Good to see you again. Your next summit is waiting.' | t }}</p>
 
     <form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
       @if (error()) {
@@ -9,15 +9,15 @@
       }
 
       <div class="field">
-        <label for="email">Email</label>
+        <label for="email">{{ 'Email' | t }}</label>
         <input id="email" class="input" type="email" formControlName="email" autocomplete="email" />
         @if (form.controls.email.touched && form.controls.email.invalid) {
-          <span class="field__error">Please enter a valid email address.</span>
+          <span class="field__error">{{ 'Please enter a valid email address.' | t }}</span>
         }
       </div>
 
       <div class="field">
-        <label for="password">Password</label>
+        <label for="password">{{ 'Password' | t }}</label>
         <input
           id="password"
           class="input"
@@ -26,45 +26,47 @@
           autocomplete="current-password"
         />
         @if (form.controls.password.touched && form.controls.password.invalid) {
-          <span class="field__error">Please enter your password.</span>
+          <span class="field__error">{{ 'Please enter your password.' | t }}</span>
         }
       </div>
 
       <button class="btn btn--primary" type="submit" [disabled]="pending()">
-        {{ pending() ? 'Logging in…' : 'Log in' }}
+        {{ (pending() ? 'Logging in…' : 'Log in') | t }}
       </button>
     </form>
 
     <p class="auth__switch">
-      No account yet?
-      <a routerLink="/signup" [queryParams]="returnUrl() ? { returnUrl: returnUrl() } : {}"
-        >Sign up</a
-      >
+      {{ 'No account yet?' | t }}
+      <a routerLink="/signup" [queryParams]="returnUrl() ? { returnUrl: returnUrl() } : {}">{{
+        'Sign up' | t
+      }}</a>
     </p>
 
-    <aside class="demo" aria-label="Demo accounts">
-      <p><strong>Demo accounts</strong> (password <code>jbalna123</code>)</p>
+    <aside class="demo" [attr.aria-label]="'Demo accounts' | t">
+      <p>
+        <strong>{{ 'Demo accounts' | t }}</strong> ({{ 'password' | t }} <code>jbalna123</code>)
+      </p>
       <div class="demo__buttons">
         <button
           class="btn btn--outline btn--small"
           type="button"
           (click)="useDemo('sami@jbalna.tn')"
         >
-          Hiker: Sami
+          {{ 'Hiker: Sami' | t }}
         </button>
         <button
           class="btn btn--outline btn--small"
           type="button"
           (click)="useDemo('amira@jbalna.tn')"
         >
-          Guide: Amira
+          {{ 'Guide: Amira' | t }}
         </button>
         <button
           class="btn btn--outline btn--small"
           type="button"
           (click)="useDemo('admin@jbalna.tn')"
         >
-          Admin
+          {{ 'Admin' | t }}
         </button>
       </div>
     </aside>

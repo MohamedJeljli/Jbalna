@@ -445,7 +445,7 @@ textarea.input {
 
 .form-error {
   padding: 12px 14px;
-  border-left: 4px solid var(--terracotta);
+  border-inline-start: 4px solid var(--terracotta);
   border-radius: var(--radius-sm);
   background: #f7e3dc;
   color: var(--terracotta-dark);
@@ -509,7 +509,7 @@ textarea.input {
   td {
     padding: 10px 14px;
     border-bottom: 1px solid var(--line);
-    text-align: left;
+    text-align: start;
     white-space: nowrap;
   }
 
@@ -530,5 +530,16 @@ textarea.input {
 
   @media (min-width: 768px) {
     grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+// Arabic (html lang="ar" dir="rtl", set in core/i18n): Oswald and Public Sans have no Arabic
+// letters, and letter-spacing breaks the joined Arabic script.
+:root[lang='ar'] {
+  --font-heading: 'Noto Sans Arabic', 'Segoe UI', sans-serif;
+  --font-body: 'Noto Sans Arabic', 'Segoe UI', system-ui, sans-serif;
+
+  * {
+    letter-spacing: 0 !important;
   }
 }

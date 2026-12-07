@@ -1,20 +1,22 @@
 <div class="container page">
   <header class="page-head head">
     <div>
-      <p class="eyebrow">Guides</p>
-      <h1>Hike with people who know the mountain</h1>
+      <p class="eyebrow">{{ 'Guides' | t }}</p>
+      <h1>{{ 'Hike with people who know the mountain' | t }}</h1>
       <p class="lead">
-        Local guides publish their trails and dates on Jbalna. Verified guides have had their
-        experience and certifications checked by our team.
+        {{
+          'Local guides publish their trails and dates on Jbalna. Verified guides have had their experience and certifications checked by our team.'
+            | t
+        }}
       </p>
     </div>
 
     <div class="field head__filter">
-      <label for="language">Language spoken</label>
+      <label for="language">{{ 'Language spoken' | t }}</label>
       <select id="language" class="input" [value]="language()" (change)="onLanguage($event)">
-        <option value="">All languages</option>
+        <option value="">{{ 'All languages' | t }}</option>
         @for (lang of languages(); track lang) {
-          <option [value]="lang">{{ lang }}</option>
+          <option [value]="lang">{{ lang | t }}</option>
         }
       </select>
     </div>
@@ -33,7 +35,7 @@
     </div>
   } @else {
     <p class="count" aria-live="polite">
-      {{ guides().length }} {{ guides().length === 1 ? 'guide' : 'guides' }}
+      {{ (guides().length === 1 ? '1 guide' : '{n} guides') | t: { n: guides().length } }}
     </p>
     <ul class="card-grid">
       @for (guide of guides(); track guide.id) {
@@ -44,27 +46,30 @@
               <div>
                 <h2 class="guide__name">{{ guide.name }}</h2>
                 <p class="guide__region">
-                  {{ guide.region }} · {{ guide.experienceYears }} years guiding
+                  {{ guide.region }} · {{ '{n} years guiding' | t: { n: guide.experienceYears } }}
                 </p>
               </div>
             </div>
             @if (guide.verified) {
-              <span class="verified">✓ Verified guide</span>
+              <span class="verified">{{ '✓ Verified guide' | t }}</span>
             }
             <app-stars [rating]="guide.rating" [count]="guide.reviewCount" />
             <ul class="chips">
               @for (lang of guide.languages; track lang) {
-                <li class="chip">{{ lang }}</li>
+                <li class="chip">{{ lang | t }}</li>
               }
             </ul>
             <p class="guide__hikes">
-              {{ guide.upcomingHikes }} upcoming {{ guide.upcomingHikes === 1 ? 'hike' : 'hikes' }}
-              <span class="link-arrow">View profile →</span>
+              {{
+                (guide.upcomingHikes === 1 ? '1 upcoming hike' : '{n} upcoming hikes')
+                  | t: { n: guide.upcomingHikes }
+              }}
+              <span class="link-arrow">{{ 'View profile →' | t }}</span>
             </p>
           </a>
         </li>
       } @empty {
-        <li class="state">No guide speaks this language yet.</li>
+        <li class="state">{{ 'No guide speaks this language yet.' | t }}</li>
       }
     </ul>
   }

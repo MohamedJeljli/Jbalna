@@ -7,11 +7,12 @@ import { apiMessage } from '../../core/load';
 import { Booking } from '../../core/models';
 import { ToastService } from '../../core/toast.service';
 import { HikePhoto } from '../../shared/hike-photo/hike-photo';
+import { TranslatePipe, t } from '../../core/i18n/i18n';
 
 /** Hiker space: upcoming hikes first, then past ones with "Leave a review". */
 @Component({
   selector: 'app-my-bookings',
-  imports: [RouterLink, DatePipe, ReactiveFormsModule, HikePhoto],
+  imports: [TranslatePipe, RouterLink, DatePipe, ReactiveFormsModule, HikePhoto],
   templateUrl: './my-bookings.html',
   styleUrl: './my-bookings.scss',
 })
@@ -52,12 +53,12 @@ export class MyBookings {
   }
 
   protected cancel(booking: Booking): void {
-    if (!confirm(`Cancel your booking on ${booking.mountain}?`)) return;
+    if (!confirm(t('Cancel your booking on {mountain}?', { mountain: booking.mountain }))) return;
     this.busy.set(booking.id);
     this.service.cancel(booking.id).subscribe({
       next: () => {
         this.busy.set(null);
-        this.toasts.success('Booking cancelled. Your guide has been told.');
+        this.toasts.success(t('Booking cancelled. Your guide has been told.'));
         this.bookings.update((list) =>
           (list ?? []).map((b) =>
             b.id === booking.id ? { ...b, status: 'cancelled' as const } : b,
@@ -87,7 +88,9 @@ export class MyBookings {
       next: () => {
         this.busy.set(null);
         this.reviewing.set(null);
-        this.toasts.success(`Thank you! Your review helps ${booking.guideName.split(' ')[0]}.`);
+        this.toasts.success(
+          t('Thank you! Your review helps {name}.', { name: booking.guideName.split(' ')[0] }),
+        );
         this.bookings.update((list) =>
           (list ?? []).map((b) => (b.id === booking.id ? { ...b, reviewRating: rating } : b)),
         );

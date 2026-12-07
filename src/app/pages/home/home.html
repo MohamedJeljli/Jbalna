@@ -9,14 +9,16 @@
   />
 
   <div class="container hero__content">
-    <h1>Find your guide, conquer your mountain.</h1>
-    <p class="hero__lead">The first platform connecting hikers and local guides in Tunisia.</p>
+    <h1>{{ 'Find your guide, conquer your mountain.' | t }}</h1>
+    <p class="hero__lead">
+      {{ 'The first platform connecting hikers and local guides in Tunisia.' | t }}
+    </p>
 
     <form class="search" role="search" [formGroup]="search" (ngSubmit)="onSearch()">
       <div class="search__field">
-        <label for="search-mountain">Mountain</label>
+        <label for="search-mountain">{{ 'Mountain' | t }}</label>
         <select id="search-mountain" formControlName="mountain">
-          <option value="">All mountains</option>
+          <option value="">{{ 'All mountains' | t }}</option>
           @for (mountain of mountains(); track mountain) {
             <option [value]="mountain">{{ mountain }}</option>
           }
@@ -24,29 +26,29 @@
       </div>
 
       <div class="search__field">
-        <label for="search-date">Date</label>
+        <label for="search-date">{{ 'Date' | t }}</label>
         <input id="search-date" type="date" formControlName="date" [min]="today" />
       </div>
 
       <div class="search__field">
-        <label for="search-level">Level</label>
+        <label for="search-level">{{ 'Level' | t }}</label>
         <select id="search-level" formControlName="level">
-          <option value="">All levels</option>
+          <option value="">{{ 'All levels' | t }}</option>
           @for (level of levels; track level) {
-            <option [value]="level">{{ level }}</option>
+            <option [value]="level">{{ level | t }}</option>
           }
         </select>
       </div>
 
-      <button class="btn btn--primary search__submit" type="submit">Search</button>
+      <button class="btn btn--primary search__submit" type="submit">{{ 'Search' | t }}</button>
     </form>
   </div>
 </section>
 
 <section class="popular container" aria-labelledby="popular-title">
   <div class="popular__head">
-    <h2 id="popular-title">Popular this week</h2>
-    <a class="link-arrow" routerLink="/explore">See all →</a>
+    <h2 id="popular-title">{{ 'Popular this week' | t }}</h2>
+    <a class="link-arrow" routerLink="/explore">{{ 'See all →' | t }}</a>
   </div>
 
   @let state = popular();
@@ -59,7 +61,9 @@
   } @else if (state.error) {
     <div class="state state--error popular__state">
       <p>{{ state.error }}</p>
-      <button class="btn btn--outline" type="button" (click)="retry()">Try again</button>
+      <button class="btn btn--outline" type="button" (click)="retry()">
+        {{ 'Try again' | t }}
+      </button>
     </div>
   } @else if (state.data?.length) {
     <ul class="popular__grid">
@@ -69,34 +73,48 @@
     </ul>
   } @else {
     <div class="state popular__state">
-      <p>No upcoming hikes yet. Guides, be the first to publish one!</p>
-      <a class="btn btn--primary" routerLink="/become-a-guide">Become a guide</a>
+      <p>{{ 'No upcoming hikes yet. Guides, be the first to publish one!' | t }}</p>
+      <a class="btn btn--primary" routerLink="/become-a-guide">{{ 'Become a guide' | t }}</a>
     </div>
   }
 </section>
 
 <section class="how" aria-labelledby="how-title">
   <div class="container">
-    <h2 id="how-title">How Jbalna works</h2>
+    <h2 id="how-title">{{ 'How Jbalna works' | t }}</h2>
     <ol class="how__steps">
       <li>
         <span class="how__num" aria-hidden="true">1</span>
-        <h3>Find a hike</h3>
+        <h3>{{ 'Find a hike' | t }}</h3>
         <p>
-          Filter by mountain, date and level. Every hike shows distance, elevation and duration.
+          {{
+            'Filter by mountain, date and level. Every hike shows distance, elevation and duration.'
+              | t
+          }}
         </p>
       </li>
       <li>
         <span class="how__num" aria-hidden="true">2</span>
-        <h3>Book your spot</h3>
-        <p>Choose a date and the number of spots. Your guide sees your booking right away.</p>
+        <h3>{{ 'Book your spot' | t }}</h3>
+        <p>
+          {{
+            'Choose a date and the number of spots. Your guide sees your booking right away.' | t
+          }}
+        </p>
       </li>
       <li>
         <span class="how__num" aria-hidden="true">3</span>
-        <h3>Hike, then review</h3>
-        <p>Meet your guide at the meeting point, enjoy the trail, and rate the guide afterwards.</p>
+        <h3>{{ 'Hike, then review' | t }}</h3>
+        <p>
+          {{
+            'Meet your guide at the meeting point, enjoy the trail, and rate the guide afterwards.'
+              | t
+          }}
+        </p>
       </li>
     </ol>
-    <a class="link-arrow" routerLink="/become-a-guide">You are a guide? Publish your hikes →</a>
+    <a class="link-arrow" routerLink="/become-a-guide">{{
+      'You are a guide? Publish your hikes →' | t
+    }}</a>
   </div>
 </section>

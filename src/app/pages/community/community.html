@@ -1,10 +1,12 @@
 <div class="container page narrow">
   <header class="page-head">
-    <p class="eyebrow">Community</p>
-    <h1>Talk with other hikers</h1>
+    <p class="eyebrow">{{ 'Community' | t }}</p>
+    <h1>{{ 'Talk with other hikers' | t }}</h1>
     <p class="lead">
-      Trail conditions, what to bring, a trip to share or a question for the guides: ask the Jbalna
-      community.
+      {{
+        'Trail conditions, what to bring, a trip to share or a question for the guides: ask the Jbalna community.'
+          | t
+      }}
     </p>
   </header>
 
@@ -12,39 +14,41 @@
   @if (auth.user(); as user) {
     <form class="panel compose" [formGroup]="postForm" (ngSubmit)="publish()" novalidate>
       <div class="field">
-        <label for="post-message">Write a post as {{ user.name }}</label>
+        <label for="post-message">{{ 'Write a post as {name}' | t: { name: user.name } }}</label>
         <textarea
           id="post-message"
           class="input"
           formControlName="body"
           maxlength="1000"
-          placeholder="e.g. Is the path to the Zaghouan summit muddy after the rain?"
+          [placeholder]="'e.g. Is the path to the Zaghouan summit muddy after the rain?' | t"
         ></textarea>
         @if (message.touched && message.invalid) {
-          <span class="field__error">Write between 2 and 1000 characters.</span>
+          <span class="field__error">{{ 'Write between 2 and 1000 characters.' | t }}</span>
         }
       </div>
       <button class="btn btn--primary" type="submit" [disabled]="sending()">
-        {{ sending() ? 'Posting…' : 'Post' }}
+        {{ (sending() ? 'Posting…' : 'Post') | t }}
       </button>
     </form>
   } @else {
     <div class="panel compose compose--guest">
-      <p>Log in to write a post or answer one.</p>
-      <a class="btn btn--primary" routerLink="/login" [queryParams]="{ returnUrl: '/community' }"
-        >Log in</a
-      >
-      <a class="btn btn--text" routerLink="/signup">Sign up</a>
+      <p>{{ 'Log in to write a post or answer one.' | t }}</p>
+      <a class="btn btn--primary" routerLink="/login" [queryParams]="{ returnUrl: '/community' }">{{
+        'Log in' | t
+      }}</a>
+      <a class="btn btn--text" routerLink="/signup">{{ 'Sign up' | t }}</a>
     </div>
   }
 
   <!-- Posts -->
   <section aria-labelledby="posts-title">
-    <h2 id="posts-title" class="sr-only">Latest posts</h2>
+    <h2 id="posts-title" class="sr-only">{{ 'Latest posts' | t }}</h2>
     @if (error()) {
       <div class="state state--error">
         <p>{{ error() }}</p>
-        <button class="btn btn--outline" type="button" (click)="load()">Try again</button>
+        <button class="btn btn--outline" type="button" (click)="load()">
+          {{ 'Try again' | t }}
+        </button>
       </div>
     } @else if (posts(); as list) {
       <ul class="posts">
@@ -53,7 +57,10 @@
             <ng-container *ngTemplateOutlet="message_; context: { $implicit: post }"></ng-container>
 
             @if (post.replies.length) {
-              <ul class="replies" [attr.aria-label]="'Replies to ' + post.author.name">
+              <ul
+                class="replies"
+                [attr.aria-label]="'Replies to {name}' | t: { name: post.author.name }"
+              >
                 @for (r of post.replies; track r.id) {
                   <li class="reply">
                     <ng-container
@@ -72,18 +79,20 @@
                   (ngSubmit)="sendReply(post)"
                   novalidate
                 >
-                  <label class="sr-only" [for]="'reply-' + post.id"
-                    >Your reply to {{ post.author.name }}</label
-                  >
+                  <label class="sr-only" [for]="'reply-' + post.id">{{
+                    'Your reply to {name}' | t: { name: post.author.name }
+                  }}</label>
                   <textarea
                     class="input"
                     [id]="'reply-' + post.id"
                     formControlName="body"
                     maxlength="1000"
-                    placeholder="Your reply…"
+                    [placeholder]="'Your reply…' | t"
                   ></textarea>
                   @if (reply.touched && reply.invalid) {
-                    <span class="field__error">Write between 2 and 1000 characters.</span>
+                    <span class="field__error">{{
+                      'Write between 2 and 1000 characters.' | t
+                    }}</span>
                   }
                   <div class="reply-form__actions">
                     <button
@@ -91,14 +100,14 @@
                       type="submit"
                       [disabled]="sending()"
                     >
-                      Send reply
+                      {{ 'Send reply' | t }}
                     </button>
                     <button
                       class="btn btn--text btn--small"
                       type="button"
                       (click)="openReply(post.id)"
                     >
-                      Cancel
+                      {{ 'Cancel' | t }}
                     </button>
                   </div>
                 </form>
@@ -108,13 +117,15 @@
                   type="button"
                   (click)="openReply(post.id)"
                 >
-                  Reply
+                  {{ 'Reply' | t }}
                 </button>
               }
             }
           </li>
         } @empty {
-          <li class="state"><p>No post yet. Be the first to write one!</p></li>
+          <li class="state">
+            <p>{{ 'No post yet. Be the first to write one!' | t }}</p>
+          </li>
         }
       </ul>
     } @else {
@@ -131,16 +142,16 @@
       <p class="message__meta">
         <strong>{{ m.author.name }}</strong>
         @if (m.author.role === 'guide') {
-          <span class="pill pill--ok">Guide{{ m.author.verified ? ' ✓' : '' }}</span>
+          <span class="pill pill--ok">{{ 'Guide' | t }}{{ m.author.verified ? ' ✓' : '' }}</span>
         } @else if (m.author.role === 'admin') {
-          <span class="pill pill--muted">Jbalna team</span>
+          <span class="pill pill--muted">{{ 'Jbalna team' | t }}</span>
         }
         <time [attr.datetime]="m.createdAt">{{ m.createdAt | date: 'd MMM y, HH:mm' }}</time>
       </p>
       <p class="message__text">{{ m.body }}</p>
       @if (canDelete(m)) {
         <button class="btn btn--text btn--small message__delete" type="button" (click)="remove(m)">
-          Delete
+          {{ 'Delete' | t }}
         </button>
       }
     </div>

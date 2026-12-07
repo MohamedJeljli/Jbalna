@@ -1,9 +1,11 @@
 import { Component, inject } from '@angular/core';
+import { TranslatePipe } from '../../core/i18n/i18n';
 import { ToastService } from '../../core/toast.service';
 
 /** Shows the notifications of ToastService; screen readers announce them. */
 @Component({
   selector: 'app-toasts',
+  imports: [TranslatePipe],
   template: `
     <div class="toasts" role="status" aria-live="polite">
       @for (toast of toasts.toasts(); track toast.id) {
@@ -12,7 +14,11 @@ import { ToastService } from '../../core/toast.service';
             toast.kind === 'error' ? '!' : '✓'
           }}</span>
           <p>{{ toast.message }}</p>
-          <button type="button" (click)="toasts.dismiss(toast.id)" aria-label="Close notification">
+          <button
+            type="button"
+            (click)="toasts.dismiss(toast.id)"
+            [attr.aria-label]="'Close notification' | t"
+          >
             ×
           </button>
         </div>
@@ -36,7 +42,8 @@ import { ToastService } from '../../core/toast.service';
       align-items: center;
       gap: 12px;
       width: min(100%, 440px);
-      padding: 12px 12px 12px 16px;
+      padding-block: 12px;
+      padding-inline: 16px 12px;
       border-radius: var(--radius);
       background: var(--forest);
       color: var(--sand);

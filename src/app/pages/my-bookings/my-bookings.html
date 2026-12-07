@@ -1,19 +1,19 @@
 <div class="container page narrow">
   <header class="page-head">
-    <p class="eyebrow">Hiker space</p>
-    <h1>My bookings</h1>
+    <p class="eyebrow">{{ 'Hiker space' | t }}</p>
+    <h1>{{ 'My bookings' | t }}</h1>
   </header>
 
   @if (error()) {
     <div class="state state--error">
       <p>{{ error() }}</p>
-      <button class="btn btn--outline" type="button" (click)="load()">Try again</button>
+      <button class="btn btn--outline" type="button" (click)="load()">{{ 'Try again' | t }}</button>
     </div>
   } @else if (bookings() === null) {
     <div class="skeleton" aria-busy="true"></div>
   } @else {
     <section aria-labelledby="upcoming-title">
-      <h2 id="upcoming-title" class="section-title">Upcoming</h2>
+      <h2 id="upcoming-title" class="section-title">{{ 'Upcoming' | t }}</h2>
       @for (b of upcoming(); track b.id) {
         <article class="booking">
           <app-hike-photo
@@ -25,35 +25,40 @@
           <div class="booking__body">
             <h3 class="booking__title">{{ b.mountain }}</h3>
             <p>
-              {{ b.date | date: 'EEE d MMM y' }} · {{ b.spots }}
-              {{ b.spots === 1 ? 'spot' : 'spots' }} · with {{ b.guideName }}
+              {{ b.date | date: 'EEE d MMM y' }} ·
+              {{ (b.spots === 1 ? '1 spot' : '{n} spots') | t: { n: b.spots } }} ·
+              {{ 'with {name}' | t: { name: b.guideName } }}
             </p>
-            <p class="booking__meeting">Meeting point: {{ b.meetingPoint }}</p>
+            <p class="booking__meeting">
+              {{ 'Meeting point: {place}' | t: { place: b.meetingPoint } }}
+            </p>
             <div class="booking__actions">
-              <span class="pill pill--ok">Confirmed</span>
-              <a class="btn btn--outline btn--small" [routerLink]="['/hikes', b.hikeId]">Details</a>
+              <span class="pill pill--ok">{{ 'Confirmed' | t }}</span>
+              <a class="btn btn--outline btn--small" [routerLink]="['/hikes', b.hikeId]">{{
+                'Details' | t
+              }}</a>
               <button
                 class="btn btn--text btn--small"
                 type="button"
                 (click)="cancel(b)"
                 [disabled]="busy() === b.id"
               >
-                Cancel booking
+                {{ 'Cancel booking' | t }}
               </button>
             </div>
           </div>
         </article>
       } @empty {
         <div class="state">
-          <p>No upcoming hike. Time to plan your next summit!</p>
-          <a class="btn btn--primary" routerLink="/explore">Explore hikes</a>
+          <p>{{ 'No upcoming hike. Time to plan your next summit!' | t }}</p>
+          <a class="btn btn--primary" routerLink="/explore">{{ 'Explore hikes' | t }}</a>
         </div>
       }
     </section>
 
     @if (past().length) {
       <section class="past" aria-labelledby="past-title">
-        <h2 id="past-title" class="section-title">Past and cancelled</h2>
+        <h2 id="past-title" class="section-title">{{ 'Past and cancelled' | t }}</h2>
         @for (b of past(); track b.id) {
           <article class="booking booking--past">
             <app-hike-photo
@@ -65,31 +70,32 @@
             <div class="booking__body">
               <h3 class="booking__title">{{ b.mountain }}</h3>
               <p>
-                {{ b.date | date: 'EEE d MMM y' }} · {{ b.spots }}
-                {{ b.spots === 1 ? 'spot' : 'spots' }} · with {{ b.guideName }}
+                {{ b.date | date: 'EEE d MMM y' }} ·
+                {{ (b.spots === 1 ? '1 spot' : '{n} spots') | t: { n: b.spots } }} ·
+                {{ 'with {name}' | t: { name: b.guideName } }}
               </p>
 
               <div class="booking__actions">
                 @if (b.hikeCancelled) {
-                  <span class="pill pill--warn">Cancelled by the guide</span>
+                  <span class="pill pill--warn">{{ 'Cancelled by the guide' | t }}</span>
                 } @else if (b.status === 'cancelled') {
-                  <span class="pill pill--muted">Cancelled</span>
+                  <span class="pill pill--muted">{{ 'Cancelled' | t }}</span>
                 } @else if (b.reviewRating) {
-                  <span class="pill pill--ok">Done</span>
+                  <span class="pill pill--ok">{{ 'Done' | t }}</span>
                   <span
                     class="your-review"
-                    [attr.aria-label]="'Your review: ' + b.reviewRating + ' out of 5'"
-                    >Your review: {{ stars(b.reviewRating) }}</span
+                    [attr.aria-label]="'Your review: {n} out of 5' | t: { n: b.reviewRating }"
+                    >{{ 'Your review:' | t }} {{ stars(b.reviewRating) }}</span
                   >
                 } @else {
-                  <span class="pill pill--ok">Done</span>
+                  <span class="pill pill--ok">{{ 'Done' | t }}</span>
                   <button
                     class="btn btn--primary btn--small"
                     type="button"
                     (click)="openReview(b.id)"
                     [attr.aria-expanded]="reviewing() === b.id"
                   >
-                    Leave a review
+                    {{ 'Leave a review' | t }}
                   </button>
                 }
               </div>
@@ -102,7 +108,7 @@
                   novalidate
                 >
                   <fieldset class="field">
-                    <legend>Your rating for {{ b.guideName }}</legend>
+                    <legend>{{ 'Your rating for {name}' | t: { name: b.guideName } }}</legend>
                     <div class="rating">
                       @for (n of ratings; track n) {
                         <input
@@ -112,26 +118,28 @@
                           [value]="n"
                         />
                         <label [for]="'r' + b.id + '-' + n" [title]="n + ' out of 5'">
-                          <span class="sr-only">{{ n }} out of 5</span>★
+                          <span class="sr-only">{{ '{n} out of 5' | t: { n: n } }}</span>★
                         </label>
                       }
                     </div>
                     @if (reviewForm.controls.rating.touched && reviewForm.controls.rating.invalid) {
-                      <span class="field__error">Please choose a rating.</span>
+                      <span class="field__error">{{ 'Please choose a rating.' | t }}</span>
                     }
                   </fieldset>
                   <div class="field">
-                    <label [for]="'comment' + b.id">Your comment</label>
+                    <label [for]="'comment' + b.id">{{ 'Your comment' | t }}</label>
                     <textarea
                       [id]="'comment' + b.id"
                       class="input"
                       formControlName="comment"
-                      placeholder="How was the hike and the guide?"
+                      [placeholder]="'How was the hike and the guide?' | t"
                     ></textarea>
                     @if (
                       reviewForm.controls.comment.touched && reviewForm.controls.comment.invalid
                     ) {
-                      <span class="field__error">A few words, please (at least 5 characters).</span>
+                      <span class="field__error">{{
+                        'A few words, please (at least 5 characters).' | t
+                      }}</span>
                     }
                   </div>
                   <div class="booking__actions">
@@ -140,14 +148,14 @@
                       type="submit"
                       [disabled]="busy() === b.id"
                     >
-                      Send review
+                      {{ 'Send review' | t }}
                     </button>
                     <button
                       class="btn btn--text btn--small"
                       type="button"
                       (click)="reviewing.set(null)"
                     >
-                      Cancel
+                      {{ 'Cancel' | t }}
                     </button>
                   </div>
                 </form>

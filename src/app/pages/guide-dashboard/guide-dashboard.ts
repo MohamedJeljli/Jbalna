@@ -9,13 +9,14 @@ import { apiMessage } from '../../core/load';
 import { GuideDashboard, Hike, LEVELS, Level, MyRoute, Participant } from '../../core/models';
 import { ToastService } from '../../core/toast.service';
 import { Stars } from '../../shared/stars/stars';
+import { TranslatePipe, t } from '../../core/i18n/i18n';
 
 type Panel = 'hike' | 'route' | 'profile' | null;
 
 /** Guide space (wireframe 4/5): run hikes and bookings from one screen. */
 @Component({
   selector: 'app-guide-dashboard',
-  imports: [RouterLink, DatePipe, ReactiveFormsModule, Stars],
+  imports: [TranslatePipe, RouterLink, DatePipe, ReactiveFormsModule, Stars],
   templateUrl: './guide-dashboard.html',
   styleUrl: './guide-dashboard.scss',
 })
@@ -135,7 +136,15 @@ export class GuideDashboardPage {
         this.panel.set(null);
         this.editing.set(null);
         this.toasts.success(
-          `Hike ${editing ? 'updated' : 'published'}: ${hike.route.mountain} on ${hike.date}.`,
+          t(
+            editing
+              ? 'Hike updated: {mountain} on {date}.'
+              : 'Hike published: {mountain} on {date}.',
+            {
+              mountain: hike.route.mountain,
+              date: hike.date,
+            },
+          ),
         );
         this.load();
       },
@@ -147,14 +156,19 @@ export class GuideDashboardPage {
   }
 
   protected cancelHike(hike: Hike): void {
-    const who = hike.booked ? ` The ${hike.booked} booked spots will be cancelled too.` : '';
-    if (!confirm(`Cancel "${hike.route.title}" on ${hike.date}?${who}`)) return;
+    let question = t('Cancel "{title}" on {date}?', { title: hike.route.title, date: hike.date });
+    if (hike.booked) {
+      question += ' ' + t('The {n} booked spots will be cancelled too.', { n: hike.booked });
+    }
+    if (!confirm(question)) return;
     this.hikes.cancel(hike.id).subscribe({
       next: ({ cancelledBookings }) => {
         this.toasts.success(
-          cancelledBookings
-            ? `Hike cancelled. ${cancelledBookings} booking${cancelledBookings > 1 ? 's' : ''} cancelled.`
-            : 'Hike cancelled.',
+          cancelledBookings === 0
+            ? t('Hike cancelled.')
+            : cancelledBookings === 1
+              ? t('Hike cancelled. 1 booking cancelled.')
+              : t('Hike cancelled. {n} bookings cancelled.', { n: cancelledBookings }),
         );
         if (this.editing()?.id === hike.id) this.panel.set(null);
         this.load();
@@ -175,7 +189,9 @@ export class GuideDashboardPage {
         this.routes.update((routes) =>
           [...routes, route].sort((a, b) => a.title.localeCompare(b.title)),
         );
-        this.toasts.success(`Route "${route.title}" created. Now add a date for it.`);
+        this.toasts.success(
+          t('Route "{title}" created. Now add a date for it.', { title: route.title }),
+        );
         this.open('hike', route.id);
       },
       error: (error) => {
@@ -196,7 +212,7 @@ export class GuideDashboardPage {
         this.saving.set(false);
         this.panel.set(null);
         this.data.update((d) => (d ? { ...d, guide } : d));
-        this.toasts.success('Profile updated.');
+        this.toasts.success(t('Profile updated.'));
       },
       error: (error) => {
         this.saving.set(false);

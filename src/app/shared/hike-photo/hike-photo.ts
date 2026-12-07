@@ -2,6 +2,7 @@ import { Component, computed, input } from '@angular/core';
 import { Level } from '../../core/models';
 import { coverOf } from '../../core/photos';
 import { MountainArt } from '../mountain-art/mountain-art';
+import { TranslatePipe } from '../../core/i18n/i18n';
 
 /**
  * Picture of a hike: the photo of its mountain when we have one,
@@ -9,12 +10,12 @@ import { MountainArt } from '../mountain-art/mountain-art';
  */
 @Component({
   selector: 'app-hike-photo',
-  imports: [MountainArt],
+  imports: [TranslatePipe, MountainArt],
   template: `
     @if (photo(); as p) {
       <img
         [src]="p.small"
-        [alt]="p.alt"
+        [alt]="p.alt | t"
         [style.object-position]="p.focus"
         [attr.loading]="eager() ? 'eager' : 'lazy'"
         [attr.fetchpriority]="eager() ? 'high' : null"

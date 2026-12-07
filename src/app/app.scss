@@ -12,7 +12,7 @@ main {
 
 .skip-link {
   position: absolute;
-  left: 8px;
+  inset-inline-start: 8px;
   top: -60px;
   z-index: 20;
   padding: 8px 16px;

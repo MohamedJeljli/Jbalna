@@ -5,11 +5,12 @@ import { AuthService, safeReturnUrl } from '../../core/auth.service';
 import { apiMessage } from '../../core/load';
 import { Role } from '../../core/models';
 import { ToastService } from '../../core/toast.service';
+import { TranslatePipe, t } from '../../core/i18n/i18n';
 
 /** Sign up (wireframe 5/5): the role chosen here sets the account type, then three fields only. */
 @Component({
   selector: 'app-signup',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [TranslatePipe, ReactiveFormsModule, RouterLink],
   templateUrl: './signup.html',
   styleUrl: '../auth-page.scss',
 })
@@ -46,7 +47,7 @@ export class Signup implements OnInit {
 
     this.auth.register(this.form.getRawValue()).subscribe({
       next: ({ user }) => {
-        this.toasts.success(`Welcome to Jbalna, ${user.name.split(' ')[0]}!`);
+        this.toasts.success(t('Welcome to Jbalna, {name}!', { name: user.name.split(' ')[0] }));
         this.router.navigateByUrl(safeReturnUrl(this.returnUrl()) ?? this.auth.homeFor(user.role));
       },
       error: (error) => {

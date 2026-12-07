@@ -8,10 +8,11 @@ import { LOADING, load } from '../../core/load';
 import { LEVELS } from '../../core/models';
 import { HERO_PHOTO, HERO_SRCSET } from '../../core/photos';
 import { HikeCard } from '../../shared/hike-card/hike-card';
+import { TranslatePipe } from '../../core/i18n/i18n';
 
 @Component({
   selector: 'app-home',
-  imports: [ReactiveFormsModule, RouterLink, HikeCard],
+  imports: [TranslatePipe, ReactiveFormsModule, RouterLink, HikeCard],
   templateUrl: './home.html',
   styleUrl: './home.scss',
 })

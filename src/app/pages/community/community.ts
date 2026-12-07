@@ -7,13 +7,15 @@ import { CommunityService } from '../../core/community.service';
 import { apiMessage } from '../../core/load';
 import { Post } from '../../core/models';
 import { ToastService } from '../../core/toast.service';
+import { t } from '../../core/i18n/i18n';
+import { TranslatePipe } from '../../core/i18n/i18n';
 
 const MESSAGE = [Validators.required, Validators.minLength(2), Validators.maxLength(1000)];
 
 /** Community: hikers and guides share tips and trip stories, and answer each other. */
 @Component({
   selector: 'app-community',
-  imports: [DatePipe, NgTemplateOutlet, ReactiveFormsModule, RouterLink],
+  imports: [TranslatePipe, DatePipe, NgTemplateOutlet, ReactiveFormsModule, RouterLink],
   templateUrl: './community.html',
   styleUrl: './community.scss',
 })
@@ -61,7 +63,7 @@ export class Community {
         this.sending.set(false);
         this.message.reset();
         this.posts.update((posts) => [post, ...(posts ?? [])]);
-        this.toasts.success('Your post is online.');
+        this.toasts.success(t('Your post is online.'));
       },
       error: (error) => {
         this.sending.set(false);
@@ -90,7 +92,7 @@ export class Community {
             p.id === post.id ? { ...p, replies: [...p.replies, answer] } : p,
           ),
         );
-        this.toasts.success('Reply sent.');
+        this.toasts.success(t('Reply sent.'));
       },
       error: (error) => {
         this.sending.set(false);
@@ -106,8 +108,10 @@ export class Community {
   }
 
   protected remove(post: Post): void {
-    const what = post.replies.length ? 'this post and its replies' : 'this message';
-    if (!confirm(`Delete ${what}?`)) return;
+    const question = post.replies.length
+      ? t('Delete this post and its replies?')
+      : t('Delete this message?');
+    if (!confirm(question)) return;
     this.service.delete(post.id).subscribe({
       next: () => {
         this.posts.update((posts) =>
@@ -115,7 +119,7 @@ export class Community {
             .filter((p) => p.id !== post.id)
             .map((p) => ({ ...p, replies: p.replies.filter((r) => r.id !== post.id) })),
         );
-        this.toasts.success('Deleted.');
+        this.toasts.success(t('Deleted.'));
       },
       error: (error) => this.toasts.error(apiMessage(error)),
     });

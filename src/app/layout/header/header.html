@@ -12,7 +12,7 @@
       [attr.aria-expanded]="menuOpen()"
       (click)="toggleMenu()"
     >
-      <span class="sr-only">Menu</span>
+      <span class="sr-only">{{ 'Menu' | t }}</span>
       <svg
         width="24"
         height="24"
@@ -32,16 +32,16 @@
     </button>
 
     <div id="main-menu" class="header__menu" [class.is-open]="menuOpen()">
-      <nav class="header__nav" aria-label="Main">
+      <nav class="header__nav" [attr.aria-label]="'Main' | t">
         @for (link of links(); track link.path) {
           <a [routerLink]="link.path" routerLinkActive="is-active" ariaCurrentWhenActive="page">{{
-            link.label
+            link.label | t
           }}</a>
         }
       </nav>
 
       <div class="header__actions">
-        <a class="header__search" routerLink="/explore" aria-label="Search hikes">
+        <a class="header__search" routerLink="/explore" [attr.aria-label]="'Search hikes' | t">
           <svg
             width="20"
             height="20"
@@ -57,13 +57,13 @@
           </svg>
         </a>
         @if (auth.user(); as user) {
-          <span class="header__hello">Hi, {{ firstName() }}</span>
+          <span class="header__hello">{{ 'Hi, {name}' | t: { name: firstName() } }}</span>
           <button class="btn btn--outline btn--small" type="button" (click)="logout()">
-            Log out
+            {{ 'Log out' | t }}
           </button>
         } @else {
-          <a class="btn btn--text" routerLink="/login">Log in</a>
-          <a class="btn btn--primary" routerLink="/signup">Sign up</a>
+          <a class="btn btn--text" routerLink="/login">{{ 'Log in' | t }}</a>
+          <a class="btn btn--primary" routerLink="/signup">{{ 'Sign up' | t }}</a>
         }
       </div>
     </div>

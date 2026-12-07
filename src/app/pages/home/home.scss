@@ -138,11 +138,11 @@
   }
 
   .search__field {
-    border-right: 1px solid var(--line);
+    border-inline-end: 1px solid var(--line);
     border-bottom: 0;
 
     &:nth-of-type(3) {
-      border-right: 0;
+      border-inline-end: 0;
     }
   }
 

@@ -115,6 +115,21 @@ and checked with ESLint (`eslint.config.js`, the angular-eslint rules, accessibi
 npm run lint
 ```
 
+## Languages (English, French, Arabic)
+
+The footer switches the site between EN, FR and AR (Arabic is shown right to left). The choice is saved in the browser; the first visit uses the browser's language.
+
+- English text is the key: templates write `{{ 'Book now' | t }}`, code writes `t('Hi, {name}', { name })`. `src/app/core/i18n/fr.json` and `ar.json` hold the translations.
+- Only the dictionary of the chosen language is downloaded (about 9 kB). Switching reloads the page.
+- Dates and numbers follow the language (Angular `LOCALE_ID`). The CSS uses logical properties (`margin-inline-start` instead of `margin-left`) so the layout mirrors in Arabic.
+- The API's error messages are translated on the site. Content written by users (route titles, bios, posts) stays as written.
+
+After changing a text, check that every text has its French and Arabic translation:
+
+```bash
+npm run i18n:check
+```
+
 ## Security and performance
 
 - Login is limited to 10 tries per account every 15 minutes, and community posts to 5 per minute (`server/src/rate-limit.ts`).
@@ -136,37 +151,36 @@ server/src/db/     the SQL schema and the script that fills the database
 
 ## API
 
-| Method | Route | Who | What it does |
-|---|---|---|---|
-| POST | `/api/auth/register` | everyone | create an account |
-| POST | `/api/auth/login` | everyone | log in |
-| GET | `/api/auth/me` | logged in | current user |
-| GET | `/api/hikes` | everyone | list of upcoming hikes, with filters |
-| GET | `/api/hikes/mountains` | everyone | mountains for the filter |
-| GET | `/api/hikes/:id` | everyone | one hike |
-| POST | `/api/hikes` | guide | publish a hike |
-| PATCH | `/api/hikes/:id` | guide (owner) | change date, price, spots, meeting point |
-| PATCH | `/api/hikes/:id/cancel` | guide (owner) | cancel the hike and its bookings |
-| GET | `/api/hikes/:id/participants` | guide | hikers booked on the hike |
-| GET | `/api/routes/mine` | guide | my routes |
-| POST | `/api/routes` | guide | create a route (optional `lat`, `lng`: start of the trail, for the map) |
-| GET | `/api/guides` | everyone | list of guides |
-| GET | `/api/guides/:id` | everyone | guide profile |
-| GET | `/api/guides/me/dashboard` | guide | data for the dashboard |
-| PATCH | `/api/guides/me` | guide | edit my public profile |
-| POST | `/api/bookings` | hiker | book a hike |
-| GET | `/api/bookings/mine` | hiker | my bookings |
-| PATCH | `/api/bookings/:id/cancel` | hiker | cancel a booking |
-| POST | `/api/bookings/:id/review` | hiker | review the guide |
-| POST | `/api/contact` | everyone | send a message |
-| GET | `/api/community` | everyone | latest posts with their replies |
-| POST | `/api/community` | logged in | write a post, or a reply (`parentId`) |
-| DELETE | `/api/community/:id` | author or admin | delete a post or reply |
-| GET | `/api/admin/overview` | admin | numbers, guides, contact messages |
-| PATCH | `/api/admin/guides/:id` | admin | verify a guide or remove the badge |
+| Method | Route                         | Who             | What it does                                                            |
+| ------ | ----------------------------- | --------------- | ----------------------------------------------------------------------- |
+| POST   | `/api/auth/register`          | everyone        | create an account                                                       |
+| POST   | `/api/auth/login`             | everyone        | log in                                                                  |
+| GET    | `/api/auth/me`                | logged in       | current user                                                            |
+| GET    | `/api/hikes`                  | everyone        | list of upcoming hikes, with filters                                    |
+| GET    | `/api/hikes/mountains`        | everyone        | mountains for the filter                                                |
+| GET    | `/api/hikes/:id`              | everyone        | one hike                                                                |
+| POST   | `/api/hikes`                  | guide           | publish a hike                                                          |
+| PATCH  | `/api/hikes/:id`              | guide (owner)   | change date, price, spots, meeting point                                |
+| PATCH  | `/api/hikes/:id/cancel`       | guide (owner)   | cancel the hike and its bookings                                        |
+| GET    | `/api/hikes/:id/participants` | guide           | hikers booked on the hike                                               |
+| GET    | `/api/routes/mine`            | guide           | my routes                                                               |
+| POST   | `/api/routes`                 | guide           | create a route (optional `lat`, `lng`: start of the trail, for the map) |
+| GET    | `/api/guides`                 | everyone        | list of guides                                                          |
+| GET    | `/api/guides/:id`             | everyone        | guide profile                                                           |
+| GET    | `/api/guides/me/dashboard`    | guide           | data for the dashboard                                                  |
+| PATCH  | `/api/guides/me`              | guide           | edit my public profile                                                  |
+| POST   | `/api/bookings`               | hiker           | book a hike                                                             |
+| GET    | `/api/bookings/mine`          | hiker           | my bookings                                                             |
+| PATCH  | `/api/bookings/:id/cancel`    | hiker           | cancel a booking                                                        |
+| POST   | `/api/bookings/:id/review`    | hiker           | review the guide                                                        |
+| POST   | `/api/contact`                | everyone        | send a message                                                          |
+| GET    | `/api/community`              | everyone        | latest posts with their replies                                         |
+| POST   | `/api/community`              | logged in       | write a post, or a reply (`parentId`)                                   |
+| DELETE | `/api/community/:id`          | author or admin | delete a post or reply                                                  |
+| GET    | `/api/admin/overview`         | admin           | numbers, guides, contact messages                                       |
+| PATCH  | `/api/admin/guides/:id`       | admin           | verify a guide or remove the badge                                      |
 
 ## What is left to do
 
 - Admin: manage hiker accounts (block, delete)
-- French and Arabic versions (the switch is already in the footer)
 - Favourites and messages between hikers and guides

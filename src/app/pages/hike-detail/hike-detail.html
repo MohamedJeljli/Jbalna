@@ -6,11 +6,11 @@
   } @else if (s.error) {
     <div class="state state--error">
       <p>{{ s.error }}</p>
-      <a class="btn btn--outline" routerLink="/explore">Back to Explore</a>
+      <a class="btn btn--outline" routerLink="/explore">{{ 'Back to Explore' | t }}</a>
     </div>
   } @else if (hike(); as h) {
-    <nav class="crumbs" aria-label="Breadcrumb">
-      <a routerLink="/explore">Explore</a>
+    <nav class="crumbs" [attr.aria-label]="'Breadcrumb' | t">
+      <a routerLink="/explore">{{ 'Explore' | t }}</a>
       <span aria-hidden="true">›</span>
       <a routerLink="/explore" [queryParams]="{ mountain: h.route.mountain }">{{
         h.route.mountain
@@ -28,12 +28,12 @@
               class="gallery__main"
               fetchpriority="high"
               [src]="p.src"
-              [alt]="p.alt"
+              [alt]="p.alt | t"
               [style.object-position]="p.focus"
             />
-            <figcaption class="gallery__caption">{{ p.alt }}</figcaption>
+            <figcaption class="gallery__caption">{{ p.alt | t }}</figcaption>
             @if (photos().length > 1) {
-              <ul class="gallery__thumbs" aria-label="Photos">
+              <ul class="gallery__thumbs" [attr.aria-label]="'Photos' | t">
                 @for (thumb of photos(); track thumb.src; let i = $index) {
                   <li>
                     <button
@@ -41,7 +41,7 @@
                       type="button"
                       [class.is-active]="i === photoIndex()"
                       [attr.aria-pressed]="i === photoIndex()"
-                      [attr.aria-label]="'Photo ' + (i + 1) + ': ' + thumb.alt"
+                      [attr.aria-label]="'Photo {n}: {alt}' | t: { n: i + 1, alt: (thumb.alt | t) }"
                       (click)="photoIndex.set(i)"
                     >
                       <img
@@ -64,19 +64,19 @@
         <p class="subtitle">{{ h.route.mountain }} · {{ h.route.region }}</p>
 
         <!-- 2. Key facts -->
-        <ul class="chips facts" aria-label="Key facts">
+        <ul class="chips facts" [attr.aria-label]="'Key facts' | t">
           <li>
             <span class="badge" [class]="'badge--' + h.route.level.toLowerCase()">{{
-              h.route.level
+              h.route.level | t
             }}</span>
           </li>
-          <li class="chip">{{ h.route.distanceKm }} km</li>
-          <li class="chip">{{ h.route.elevationM }} m elevation gain</li>
-          <li class="chip">{{ h.route.durationHours }} h</li>
+          <li class="chip">{{ '{n} km' | t: { n: h.route.distanceKm } }}</li>
+          <li class="chip">{{ '{n} m elevation gain' | t: { n: h.route.elevationM } }}</li>
+          <li class="chip">{{ '{n} h' | t: { n: h.route.durationHours } }}</li>
         </ul>
 
         <section class="block">
-          <h2 class="block__title">About this hike</h2>
+          <h2 class="block__title">{{ 'About this hike' | t }}</h2>
           <p>{{ h.route.description }}</p>
         </section>
 
@@ -98,7 +98,7 @@
             <circle cx="12" cy="9.5" r="2.5" />
           </svg>
           <div>
-            <h2 class="block__title">Meeting point</h2>
+            <h2 class="block__title">{{ 'Meeting point' | t }}</h2>
             <p>{{ h.meetingPoint }}</p>
             @if (h.route.lat !== null && h.route.lng !== null) {
               <a
@@ -115,7 +115,7 @@
                   '/' +
                   h.route.lng
                 "
-                >Open the trail on OpenStreetMap →</a
+                >{{ 'Open the trail on OpenStreetMap →' | t }}</a
               >
             } @else {
               <a
@@ -125,7 +125,7 @@
                 [href]="
                   'https://www.openstreetmap.org/search?query=' + h.route.mountain + ', Tunisia'
                 "
-                >Open the area on OpenStreetMap →</a
+                >{{ 'Open the area on OpenStreetMap →' | t }}</a
               >
             }
           </div>
@@ -133,13 +133,13 @@
 
         @if (mapPoints().length) {
           <section class="block" aria-labelledby="map-title">
-            <h2 id="map-title" class="block__title">Where is it?</h2>
+            <h2 id="map-title" class="block__title">{{ 'Where is it?' | t }}</h2>
             <!-- The map (and Leaflet) load only when this part of the page scrolls into view. -->
             @defer (on viewport) {
               <app-trail-map
                 class="detail-map"
                 [points]="mapPoints()"
-                [label]="'Map of ' + h.route.title"
+                [label]="'Map of {title}' | t: { title: h.route.title }"
               />
             } @placeholder {
               <div class="detail-map detail-map--placeholder"></div>
@@ -151,15 +151,15 @@
       <aside class="side">
         <!-- 4. Booking card -->
         <section class="panel booking" aria-labelledby="book-title">
-          <h2 id="book-title" class="booking__title">Book this hike</h2>
+          <h2 id="book-title" class="booking__title">{{ 'Book this hike' | t }}</h2>
 
           @if (h.dates.length === 0) {
             <p class="booking__none">
-              No upcoming date for this route yet. Check the guide's other hikes.
+              {{ "No upcoming date for this route yet. Check the guide's other hikes." | t }}
             </p>
           } @else {
             <fieldset class="field">
-              <legend>Choose a date</legend>
+              <legend>{{ 'Choose a date' | t }}</legend>
               @for (d of h.dates; track d.id) {
                 <label class="date-option" [class.is-disabled]="d.spotsLeft === 0">
                   <input
@@ -172,7 +172,7 @@
                   />
                   <span class="date-option__date">{{ d.date | date: 'EEE d MMM' }}</span>
                   <span class="date-option__left">{{
-                    d.spotsLeft === 0 ? 'Full' : d.spotsLeft + ' left'
+                    (d.spotsLeft === 0 ? 'Full' : '{n} left') | t: { n: d.spotsLeft }
                   }}</span>
                 </label>
               }
@@ -180,13 +180,13 @@
 
             @if (selected(); as sel) {
               <div class="field">
-                <span class="booking__label" id="spots-label">Spots</span>
+                <span class="booking__label" id="spots-label">{{ 'Spots' | t }}</span>
                 <div class="stepper" role="group" aria-labelledby="spots-label">
                   <button
                     type="button"
                     (click)="changeSpots(-1)"
                     [disabled]="spots() <= 1"
-                    aria-label="One spot less"
+                    [attr.aria-label]="'One spot less' | t"
                   >
                     −
                   </button>
@@ -195,7 +195,7 @@
                     type="button"
                     (click)="changeSpots(1)"
                     [disabled]="spots() >= maxSpots()"
-                    aria-label="One spot more"
+                    [attr.aria-label]="'One spot more' | t"
                   >
                     +
                   </button>
@@ -203,11 +203,11 @@
               </div>
 
               <p class="booking__total">
-                <span>Total</span>
-                <strong>{{ total() }} DT</strong>
+                <span>{{ 'Total' | t }}</span>
+                <strong>{{ '{n} DT' | t: { n: total() } }}</strong>
               </p>
               <p class="booking__unit">
-                {{ sel.priceDt }} DT per person, paid to the guide on the day.
+                {{ '{n} DT per person, paid to the guide on the day.' | t: { n: sel.priceDt } }}
               </p>
 
               <button
@@ -216,10 +216,10 @@
                 (click)="book()"
                 [disabled]="booking() || sel.spotsLeft === 0"
               >
-                {{ booking() ? 'Booking…' : user() ? 'Book now' : 'Log in to book' }}
+                {{ (booking() ? 'Booking…' : user() ? 'Book now' : 'Log in to book') | t }}
               </button>
             } @else {
-              <p class="booking__none">All dates are full.</p>
+              <p class="booking__none">{{ 'All dates are full.' | t }}</p>
             }
           }
         </section>
@@ -230,13 +230,15 @@
           <span class="guide__text">
             <strong>{{ h.guide.name }}</strong>
             @if (h.guide.verified) {
-              <span class="verified">✓ Verified guide</span>
+              <span class="verified">{{ '✓ Verified guide' | t }}</span>
             }
             <app-stars [rating]="h.guide.rating" [count]="h.guide.reviewCount" />
             @if (languages()) {
-              <span class="guide__langs">Speaks {{ languages() }}</span>
+              <span class="guide__langs">{{
+                'Speaks {languages}' | t: { languages: languages() }
+              }}</span>
             }
-            <span class="link-arrow">View profile →</span>
+            <span class="link-arrow">{{ 'View profile →' | t }}</span>
           </span>
         </a>
       </aside>

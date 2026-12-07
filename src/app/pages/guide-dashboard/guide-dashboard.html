@@ -1,12 +1,12 @@
 <div class="container page dash">
   <!-- 1. Side menu of the guide space -->
-  <nav class="dash__menu" aria-label="Guide space">
-    <a routerLink="/dashboard" fragment="overview">Dashboard</a>
-    <a routerLink="/dashboard" fragment="hikes">My hikes</a>
-    <a routerLink="/dashboard" fragment="routes">My routes</a>
-    <a routerLink="/dashboard" fragment="reviews">Reviews</a>
+  <nav class="dash__menu" [attr.aria-label]="'Guide space' | t">
+    <a routerLink="/dashboard" fragment="overview">{{ 'Dashboard' | t }}</a>
+    <a routerLink="/dashboard" fragment="hikes">{{ 'My hikes' | t }}</a>
+    <a routerLink="/dashboard" fragment="routes">{{ 'My routes' | t }}</a>
+    <a routerLink="/dashboard" fragment="reviews">{{ 'Reviews' | t }}</a>
     @if (data(); as d) {
-      <a [routerLink]="['/guides', d.guide.id]">Public profile</a>
+      <a [routerLink]="['/guides', d.guide.id]">{{ 'Public profile' | t }}</a>
     }
   </nav>
 
@@ -14,18 +14,22 @@
     @if (error()) {
       <div class="state state--error">
         <p>{{ error() }}</p>
-        <button class="btn btn--outline" type="button" (click)="load()">Try again</button>
+        <button class="btn btn--outline" type="button" (click)="load()">
+          {{ 'Try again' | t }}
+        </button>
       </div>
     } @else if (data(); as d) {
       <header id="overview" class="dash__head">
         <div>
-          <p class="eyebrow">Guide space</p>
-          <h1>Hello, {{ firstName(d.guide.name) }}</h1>
+          <p class="eyebrow">{{ 'Guide space' | t }}</p>
+          <h1>{{ 'Hello, {name}' | t: { name: firstName(d.guide.name) } }}</h1>
           @if (!d.guide.verified) {
-            <p class="pending">Your profile is waiting for verification by the Jbalna team.</p>
+            <p class="pending">
+              {{ 'Your profile is waiting for verification by the Jbalna team.' | t }}
+            </p>
           }
           @if (!d.guide.bio) {
-            <p class="pending">Complete your profile so hikers know who you are.</p>
+            <p class="pending">{{ 'Complete your profile so hikers know who you are.' | t }}</p>
           }
         </div>
         <div class="dash__head-actions">
@@ -35,7 +39,7 @@
             (click)="open('profile')"
             [attr.aria-expanded]="panel() === 'profile'"
           >
-            Edit profile
+            {{ 'Edit profile' | t }}
           </button>
           <!-- 2. Main action, always visible -->
           <button
@@ -44,7 +48,7 @@
             (click)="open('hike')"
             [attr.aria-expanded]="panel() === 'hike'"
           >
-            + New hike
+            {{ '+ New hike' | t }}
           </button>
         </div>
       </header>
@@ -52,52 +56,57 @@
       <!-- 3. Key figures -->
       <ul class="stats">
         <li class="panel stat">
-          <span class="stat__label">Upcoming hikes</span
-          ><strong>{{ d.stats.upcomingHikes }}</strong>
+          <span class="stat__label">{{ 'Upcoming hikes' | t }}</span><strong>{{
+            d.stats.upcomingHikes
+          }}</strong>
         </li>
         <li class="panel stat">
-          <span class="stat__label">Booked spots</span><strong>{{ d.stats.bookedSpots }}</strong>
+          <span class="stat__label">{{ 'Booked spots' | t }}</span><strong>{{
+            d.stats.bookedSpots
+          }}</strong>
         </li>
         <li class="panel stat">
-          <span class="stat__label">Rating</span>
+          <span class="stat__label">{{ 'Rating' | t }}</span>
           <strong>{{ d.stats.rating ?? '–' }}</strong>
-          <span class="stat__sub"
-            >{{ d.guide.reviewCount }} {{ d.guide.reviewCount === 1 ? 'review' : 'reviews' }}</span
-          >
+          <span class="stat__sub">{{
+            (d.guide.reviewCount === 1 ? '1 review' : '{n} reviews') | t: { n: d.guide.reviewCount }
+          }}</span>
         </li>
       </ul>
 
       <!-- Profile form -->
       @if (panel() === 'profile') {
         <section class="panel form-panel" aria-labelledby="profile-title">
-          <h2 id="profile-title" class="form-panel__title">Your public profile</h2>
+          <h2 id="profile-title" class="form-panel__title">{{ 'Your public profile' | t }}</h2>
           <form class="form" [formGroup]="profileForm" (ngSubmit)="saveProfile()" novalidate>
             <div class="field">
-              <label for="p-bio">About you</label>
+              <label for="p-bio">{{ 'About you' | t }}</label>
               <textarea
                 id="p-bio"
                 class="input"
                 formControlName="bio"
-                placeholder="Your experience, your mountains, what hikers can expect with you…"
+                [placeholder]="
+                  'Your experience, your mountains, what hikers can expect with you…' | t
+                "
               ></textarea>
               @if (profileForm.controls.bio.touched && profileForm.controls.bio.invalid) {
-                <span class="field__error">Between 20 and 2000 characters.</span>
+                <span class="field__error">{{ 'Between 20 and 2000 characters.' | t }}</span>
               }
             </div>
             <div class="form-row">
               <div class="field">
-                <label for="p-region">Region</label>
+                <label for="p-region">{{ 'Region' | t }}</label>
                 <input id="p-region" class="input" type="text" formControlName="region" />
                 @if (profileForm.controls.region.touched && profileForm.controls.region.invalid) {
-                  <span class="field__error">Which region do you guide in?</span>
+                  <span class="field__error">{{ 'Which region do you guide in?' | t }}</span>
                 }
               </div>
               <div class="field">
-                <label for="p-languages">Languages (separated by commas)</label>
+                <label for="p-languages">{{ 'Languages (separated by commas)' | t }}</label>
                 <input id="p-languages" class="input" type="text" formControlName="languages" />
               </div>
               <div class="field">
-                <label for="p-years">Years of experience</label>
+                <label for="p-years">{{ 'Years of experience' | t }}</label>
                 <input
                   id="p-years"
                   class="input"
@@ -110,15 +119,17 @@
                   profileForm.controls.experienceYears.touched &&
                   profileForm.controls.experienceYears.invalid
                 ) {
-                  <span class="field__error">Between 0 and 60.</span>
+                  <span class="field__error">{{ 'Between 0 and 60.' | t }}</span>
                 }
               </div>
             </div>
             <div class="form-panel__actions">
               <button class="btn btn--primary" type="submit" [disabled]="saving()">
-                {{ saving() ? 'Saving…' : 'Save profile' }}
+                {{ (saving() ? 'Saving…' : 'Save profile') | t }}
               </button>
-              <button class="btn btn--text" type="button" (click)="panel.set(null)">Cancel</button>
+              <button class="btn btn--text" type="button" (click)="panel.set(null)">
+                {{ 'Cancel' | t }}
+              </button>
             </div>
           </form>
         </section>
@@ -129,33 +140,36 @@
         <section class="panel form-panel" aria-labelledby="new-hike-title">
           <h2 id="new-hike-title" class="form-panel__title">
             @if (editing(); as e) {
-              Edit the hike of {{ e.date | date: 'EEE d MMM' }}
+              {{ 'Edit the hike of {date}' | t: { date: (e.date | date: 'EEE d MMM') ?? '' } }}
             } @else {
-              Publish a new hike
+              {{ 'Publish a new hike' | t }}
             }
           </h2>
           @if (routes().length === 0) {
             <p>
-              A hike is a date on one of your routes. Create your first route, then add its dates.
+              {{
+                'A hike is a date on one of your routes. Create your first route, then add its dates.'
+                  | t
+              }}
             </p>
             <button class="btn btn--primary" type="button" (click)="open('route')">
-              + New route
+              {{ '+ New route' | t }}
             </button>
           } @else {
             <form class="form" [formGroup]="hikeForm" (ngSubmit)="saveHike()" novalidate>
               <div class="field">
-                <label for="h-route">Route</label>
+                <label for="h-route">{{ 'Route' | t }}</label>
                 <select id="h-route" class="input" formControlName="routeId">
                   @for (r of routes(); track r.id) {
                     <option [ngValue]="r.id">
-                      {{ r.title }} ({{ r.mountain }}, {{ r.level }})
+                      {{ r.title }} ({{ r.mountain }}, {{ r.level | t }})
                     </option>
                   }
                 </select>
               </div>
               <div class="form-row">
                 <div class="field">
-                  <label for="h-date">Date</label>
+                  <label for="h-date">{{ 'Date' | t }}</label>
                   <input
                     id="h-date"
                     class="input"
@@ -164,11 +178,11 @@
                     [min]="today"
                   />
                   @if (hikeForm.controls.date.touched && hikeForm.controls.date.invalid) {
-                    <span class="field__error">Choose a date.</span>
+                    <span class="field__error">{{ 'Choose a date.' | t }}</span>
                   }
                 </div>
                 <div class="field">
-                  <label for="h-price">Price per person (DT)</label>
+                  <label for="h-price">{{ 'Price per person (DT)' | t }}</label>
                   <input
                     id="h-price"
                     class="input"
@@ -178,11 +192,11 @@
                     formControlName="priceDt"
                   />
                   @if (hikeForm.controls.priceDt.touched && hikeForm.controls.priceDt.invalid) {
-                    <span class="field__error">Between 1 and 1000 DT.</span>
+                    <span class="field__error">{{ 'Between 1 and 1000 DT.' | t }}</span>
                   }
                 </div>
                 <div class="field">
-                  <label for="h-spots">Spots</label>
+                  <label for="h-spots">{{ 'Spots' | t }}</label>
                   <input
                     id="h-spots"
                     class="input"
@@ -192,37 +206,39 @@
                     formControlName="spots"
                   />
                   @if (hikeForm.controls.spots.touched && hikeForm.controls.spots.invalid) {
-                    <span class="field__error">Between 1 and 30.</span>
+                    <span class="field__error">{{ 'Between 1 and 30.' | t }}</span>
                   } @else if (editing()?.booked) {
-                    <span class="field__hint">{{ editing()!.booked }} already booked.</span>
+                    <span class="field__hint">{{
+                      '{n} already booked.' | t: { n: editing()!.booked }
+                    }}</span>
                   }
                 </div>
               </div>
               <div class="field">
-                <label for="h-meeting">Meeting point and time</label>
+                <label for="h-meeting">{{ 'Meeting point and time' | t }}</label>
                 <input
                   id="h-meeting"
                   class="input"
                   type="text"
                   formControlName="meetingPoint"
-                  placeholder="e.g. Water Temple car park, Zaghouan, 8:00"
+                  [placeholder]="'e.g. Water Temple car park, Zaghouan, 8:00' | t"
                 />
                 @if (
                   hikeForm.controls.meetingPoint.touched && hikeForm.controls.meetingPoint.invalid
                 ) {
-                  <span class="field__error">Tell hikers where to meet you.</span>
+                  <span class="field__error">{{ 'Tell hikers where to meet you.' | t }}</span>
                 }
               </div>
               <div class="form-panel__actions">
                 <button class="btn btn--primary" type="submit" [disabled]="saving()">
                   @if (editing()) {
-                    {{ saving() ? 'Saving…' : 'Save changes' }}
+                    {{ (saving() ? 'Saving…' : 'Save changes') | t }}
                   } @else {
-                    {{ saving() ? 'Publishing…' : 'Publish hike' }}
+                    {{ (saving() ? 'Publishing…' : 'Publish hike') | t }}
                   }
                 </button>
                 <button class="btn btn--text" type="button" (click)="panel.set(null)">
-                  Cancel
+                  {{ 'Cancel' | t }}
                 </button>
               </div>
             </form>
@@ -232,17 +248,19 @@
 
       <!-- 4. Upcoming hikes with spots filled -->
       <section id="hikes" class="block" aria-labelledby="hikes-title">
-        <h2 id="hikes-title" class="section-title">Upcoming hikes</h2>
+        <h2 id="hikes-title" class="section-title">{{ 'Upcoming hikes' | t }}</h2>
         @if (d.upcoming.length) {
           <div class="table-wrap">
             <table class="table">
               <thead>
                 <tr>
-                  <th scope="col">Date</th>
-                  <th scope="col">Hike</th>
-                  <th scope="col">Spots</th>
-                  <th scope="col">Status</th>
-                  <th scope="col"><span class="sr-only">Actions</span></th>
+                  <th scope="col">{{ 'Date' | t }}</th>
+                  <th scope="col">{{ 'Hike' | t }}</th>
+                  <th scope="col">{{ 'Spots' | t }}</th>
+                  <th scope="col">{{ 'Status' | t }}</th>
+                  <th scope="col">
+                    <span class="sr-only">{{ 'Actions' | t }}</span>
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -255,9 +273,9 @@
                     <td>{{ h.booked }} / {{ h.spots }}</td>
                     <td>
                       @if (h.spotsLeft === 0) {
-                        <span class="pill pill--warn">Full</span>
+                        <span class="pill pill--warn">{{ 'Full' | t }}</span>
                       } @else {
-                        <span class="pill pill--ok">Open</span>
+                        <span class="pill pill--ok">{{ 'Open' | t }}</span>
                       }
                     </td>
                     <td>
@@ -267,23 +285,27 @@
                         (click)="toggleParticipants(h.id)"
                         [attr.aria-expanded]="openHike() === h.id"
                       >
-                        Participants
+                        {{ 'Participants' | t }}
                       </button>
                       <button
                         class="btn btn--text btn--small"
                         type="button"
                         (click)="editHike(h)"
-                        [attr.aria-label]="'Edit the hike of ' + (h.date | date: 'd MMM')"
+                        [attr.aria-label]="
+                          'Edit the hike of {date}' | t: { date: (h.date | date: 'd MMM') ?? '' }
+                        "
                       >
-                        Edit
+                        {{ 'Edit' | t }}
                       </button>
                       <button
                         class="btn btn--text btn--small btn--danger"
                         type="button"
                         (click)="cancelHike(h)"
-                        [attr.aria-label]="'Cancel the hike of ' + (h.date | date: 'd MMM')"
+                        [attr.aria-label]="
+                          'Cancel the hike of {date}' | t: { date: (h.date | date: 'd MMM') ?? '' }
+                        "
                       >
-                        Cancel
+                        {{ 'Cancel' | t }}
                       </button>
                     </td>
                   </tr>
@@ -295,17 +317,18 @@
                             <ul>
                               @for (p of list; track p.id) {
                                 <li>
-                                  <strong>{{ p.name }}</strong> · {{ p.spots }}
-                                  {{ p.spots === 1 ? 'spot' : 'spots' }} ·
+                                  <strong>{{ p.name }}</strong> ·
+                                  {{ (p.spots === 1 ? '1 spot' : '{n} spots') | t: { n: p.spots } }}
+                                  ·
                                   <a [href]="'mailto:' + p.email">{{ p.email }}</a>
                                 </li>
                               }
                             </ul>
                           } @else {
-                            <p>No booking yet.</p>
+                            <p>{{ 'No booking yet.' | t }}</p>
                           }
                         } @else {
-                          <p>Loading…</p>
+                          <p>{{ 'Loading…' | t }}</p>
                         }
                       </td>
                     </tr>
@@ -315,80 +338,82 @@
             </table>
           </div>
         } @else {
-          <div class="state"><p>No upcoming hike. Publish one with “+ New hike”.</p></div>
+          <div class="state">
+            <p>{{ 'No upcoming hike. Publish one with “+ New hike”.' | t }}</p>
+          </div>
         }
       </section>
 
       <!-- My routes -->
       <section id="routes" class="block" aria-labelledby="routes-title">
         <div class="block__head">
-          <h2 id="routes-title">My routes</h2>
+          <h2 id="routes-title">{{ 'My routes' | t }}</h2>
           <button
             class="btn btn--outline btn--small"
             type="button"
             (click)="open('route')"
             [attr.aria-expanded]="panel() === 'route'"
           >
-            + New route
+            {{ '+ New route' | t }}
           </button>
         </div>
 
         @if (panel() === 'route') {
           <section class="panel form-panel" aria-labelledby="new-route-title">
-            <h3 id="new-route-title" class="form-panel__title">Create a route</h3>
+            <h3 id="new-route-title" class="form-panel__title">{{ 'Create a route' | t }}</h3>
             <form class="form" [formGroup]="routeForm" (ngSubmit)="createRoute()" novalidate>
               <div class="form-row">
                 <div class="field">
-                  <label for="r-title">Title</label>
+                  <label for="r-title">{{ 'Title' | t }}</label>
                   <input
                     id="r-title"
                     class="input"
                     type="text"
                     formControlName="title"
-                    placeholder="e.g. Zaghouan summit loop"
+                    [placeholder]="'e.g. Zaghouan summit loop' | t"
                   />
                   @if (routeForm.controls.title.touched && routeForm.controls.title.invalid) {
-                    <span class="field__error">At least 3 characters.</span>
+                    <span class="field__error">{{ 'At least 3 characters.' | t }}</span>
                   }
                 </div>
                 <div class="field">
-                  <label for="r-mountain">Mountain</label>
+                  <label for="r-mountain">{{ 'Mountain' | t }}</label>
                   <input
                     id="r-mountain"
                     class="input"
                     type="text"
                     formControlName="mountain"
-                    placeholder="e.g. Djebel Zaghouan"
+                    [placeholder]="'e.g. Djebel Zaghouan' | t"
                   />
                   @if (routeForm.controls.mountain.touched && routeForm.controls.mountain.invalid) {
-                    <span class="field__error">Which mountain?</span>
+                    <span class="field__error">{{ 'Which mountain?' | t }}</span>
                   }
                 </div>
                 <div class="field">
-                  <label for="r-region">Region</label>
+                  <label for="r-region">{{ 'Region' | t }}</label>
                   <input
                     id="r-region"
                     class="input"
                     type="text"
                     formControlName="region"
-                    placeholder="e.g. Zaghouan"
+                    [placeholder]="'e.g. Zaghouan' | t"
                   />
                   @if (routeForm.controls.region.touched && routeForm.controls.region.invalid) {
-                    <span class="field__error">Which region?</span>
+                    <span class="field__error">{{ 'Which region?' | t }}</span>
                   }
                 </div>
               </div>
               <div class="form-row">
                 <div class="field">
-                  <label for="r-level">Level</label>
+                  <label for="r-level">{{ 'Level' | t }}</label>
                   <select id="r-level" class="input" formControlName="level">
                     @for (level of levels; track level) {
-                      <option [value]="level">{{ level }}</option>
+                      <option [value]="level">{{ level | t }}</option>
                     }
                   </select>
                 </div>
                 <div class="field">
-                  <label for="r-km">Distance (km)</label>
+                  <label for="r-km">{{ 'Distance (km)' | t }}</label>
                   <input
                     id="r-km"
                     class="input"
@@ -398,7 +423,7 @@
                   />
                 </div>
                 <div class="field">
-                  <label for="r-elev">Elevation gain (m)</label>
+                  <label for="r-elev">{{ 'Elevation gain (m)' | t }}</label>
                   <input
                     id="r-elev"
                     class="input"
@@ -408,7 +433,7 @@
                   />
                 </div>
                 <div class="field">
-                  <label for="r-hours">Duration (h)</label>
+                  <label for="r-hours">{{ 'Duration (h)' | t }}</label>
                   <input
                     id="r-hours"
                     class="input"
@@ -419,30 +444,32 @@
                 </div>
               </div>
               <div class="field">
-                <label for="r-desc">Description</label>
+                <label for="r-desc">{{ 'Description' | t }}</label>
                 <textarea
                   id="r-desc"
                   class="input"
                   formControlName="description"
-                  placeholder="The trail, what makes it special, what to bring…"
+                  [placeholder]="'The trail, what makes it special, what to bring…' | t"
                 ></textarea>
                 @if (
                   routeForm.controls.description.touched && routeForm.controls.description.invalid
                 ) {
-                  <span class="field__error"
-                    >At least 20 characters, so hikers know what to expect.</span
-                  >
+                  <span class="field__error">{{
+                    'At least 20 characters, so hikers know what to expect.' | t
+                  }}</span>
                 }
               </div>
               <fieldset class="field">
-                <legend>Start of the trail on the map (optional)</legend>
+                <legend>{{ 'Start of the trail on the map (optional)' | t }}</legend>
                 <p class="field__hint" id="r-coords-hint">
-                  On openstreetmap.org, right-click the start of the trail and choose “Show address”
-                  to read its coordinates.
+                  {{
+                    'On openstreetmap.org, right-click the start of the trail and choose “Show address” to read its coordinates.'
+                      | t
+                  }}
                 </p>
                 <div class="form-row">
                   <div class="field">
-                    <label for="r-lat">Latitude</label>
+                    <label for="r-lat">{{ 'Latitude' | t }}</label>
                     <input
                       id="r-lat"
                       class="input"
@@ -453,11 +480,11 @@
                       aria-describedby="r-coords-hint"
                     />
                     @if (routeForm.controls.lat.invalid) {
-                      <span class="field__error">Between 30 and 38 (Tunisia).</span>
+                      <span class="field__error">{{ 'Between 30 and 38 (Tunisia).' | t }}</span>
                     }
                   </div>
                   <div class="field">
-                    <label for="r-lng">Longitude</label>
+                    <label for="r-lng">{{ 'Longitude' | t }}</label>
                     <input
                       id="r-lng"
                       class="input"
@@ -468,17 +495,17 @@
                       aria-describedby="r-coords-hint"
                     />
                     @if (routeForm.controls.lng.invalid) {
-                      <span class="field__error">Between 7 and 12 (Tunisia).</span>
+                      <span class="field__error">{{ 'Between 7 and 12 (Tunisia).' | t }}</span>
                     }
                   </div>
                 </div>
               </fieldset>
               <div class="form-panel__actions">
                 <button class="btn btn--primary" type="submit" [disabled]="saving()">
-                  {{ saving() ? 'Saving…' : 'Create route' }}
+                  {{ (saving() ? 'Saving…' : 'Create route') | t }}
                 </button>
                 <button class="btn btn--text" type="button" (click)="panel.set(null)">
-                  Cancel
+                  {{ 'Cancel' | t }}
                 </button>
               </div>
             </form>
@@ -493,10 +520,11 @@
                   <h3 class="route__title">{{ r.title }}</h3>
                   <p class="route__meta">
                     <span class="badge" [class]="'badge--' + r.level.toLowerCase()">{{
-                      r.level
+                      r.level | t
                     }}</span>
-                    {{ r.mountain }} · {{ r.distanceKm }} km · {{ r.durationHours }} h ·
-                    {{ r.upcomingHikes }} upcoming
+                    {{ r.mountain }} · {{ '{n} km' | t: { n: r.distanceKm } }} ·
+                    {{ '{n} h' | t: { n: r.durationHours } }} ·
+                    {{ '{n} upcoming' | t: { n: r.upcomingHikes } }}
                   </p>
                 </div>
                 <button
@@ -504,27 +532,29 @@
                   type="button"
                   (click)="open('hike', r.id)"
                 >
-                  Add a date
+                  {{ 'Add a date' | t }}
                 </button>
               </li>
             }
           </ul>
         } @else {
-          <div class="state"><p>No route yet. Create your first one.</p></div>
+          <div class="state">
+            <p>{{ 'No route yet. Create your first one.' | t }}</p>
+          </div>
         }
       </section>
 
       <!-- 5. Latest reviews -->
       <section id="reviews" class="block" aria-labelledby="reviews-title">
         <div class="block__head">
-          <h2 id="reviews-title">Latest reviews</h2>
+          <h2 id="reviews-title">{{ 'Latest reviews' | t }}</h2>
           <app-stars [rating]="d.stats.rating" [count]="d.guide.reviewCount" />
         </div>
         @if (d.reviews.length) {
           <ul class="reviews">
             @for (rv of d.reviews; track rv.id) {
               <li class="panel">
-                <p class="review__stars" [attr.aria-label]="rv.rating + ' out of 5'">
+                <p class="review__stars" [attr.aria-label]="'{n} out of 5' | t: { n: rv.rating }">
                   {{ stars(rv.rating) }}
                 </p>
                 <p>“{{ rv.comment }}”</p>
@@ -533,7 +563,9 @@
             }
           </ul>
         } @else {
-          <div class="state"><p>No review yet. They appear here after your hikes.</p></div>
+          <div class="state">
+            <p>{{ 'No review yet. They appear here after your hikes.' | t }}</p>
+          </div>
         }
       </section>
     } @else {

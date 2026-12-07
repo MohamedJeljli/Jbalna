@@ -4,10 +4,11 @@ import { Router, RouterLink } from '@angular/router';
 import { AuthService, safeReturnUrl } from '../../core/auth.service';
 import { apiMessage } from '../../core/load';
 import { ToastService } from '../../core/toast.service';
+import { TranslatePipe, t } from '../../core/i18n/i18n';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [TranslatePipe, ReactiveFormsModule, RouterLink],
   templateUrl: './login.html',
   styleUrl: '../auth-page.scss',
 })
@@ -38,7 +39,7 @@ export class Login {
     const { email, password } = this.form.getRawValue();
     this.auth.login(email, password).subscribe({
       next: ({ user }) => {
-        this.toasts.success(`Welcome back, ${user.name.split(' ')[0]}!`);
+        this.toasts.success(t('Welcome back, {name}!', { name: user.name.split(' ')[0] }));
         this.router.navigateByUrl(safeReturnUrl(this.returnUrl()) ?? this.auth.homeFor(user.role));
       },
       error: (error) => {

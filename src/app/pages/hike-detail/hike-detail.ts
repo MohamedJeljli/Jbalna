@@ -12,13 +12,14 @@ import { ToastService } from '../../core/toast.service';
 import { MountainArt } from '../../shared/mountain-art/mountain-art';
 import { Stars } from '../../shared/stars/stars';
 import { MapPoint, TrailMap } from '../../shared/trail-map/trail-map';
+import { TranslatePipe, locale, t } from '../../core/i18n/i18n';
 
 const MAX_SPOTS_PER_BOOKING = 10;
 
 /** Hike page (wireframe 3/5): facts, description, meeting point, guide card and booking card. */
 @Component({
   selector: 'app-hike-detail',
-  imports: [RouterLink, DatePipe, MountainArt, Stars, TrailMap],
+  imports: [TranslatePipe, RouterLink, DatePipe, MountainArt, Stars, TrailMap],
   templateUrl: './hike-detail.html',
   styleUrl: './hike-detail.scss',
 })
@@ -73,7 +74,11 @@ export class HikeDetailPage {
     return [{ lat: route.lat, lng: route.lng, title: route.title, subtitle: route.mountain }];
   });
 
-  protected readonly languages = computed(() => this.hike()?.guide.languages ?? '');
+  protected readonly languages = computed(() =>
+    new Intl.ListFormat(locale).format(
+      (this.hike()?.guide.languages ?? '').split(',').map((language) => t(language.trim())),
+    ),
+  );
 
   protected changeSpots(delta: number): void {
     this.spots.update((n) => Math.min(Math.max(1, n + delta), this.maxSpots()));
@@ -89,7 +94,7 @@ export class HikeDetailPage {
       return;
     }
     if (user.role !== 'hiker') {
-      this.toasts.error('Bookings are made with a hiker account.');
+      this.toasts.error(t('Bookings are made with a hiker account.'));
       return;
     }
 
@@ -98,7 +103,10 @@ export class HikeDetailPage {
       next: () => {
         const n = this.spots();
         this.toasts.success(
-          `Booked! ${n} ${n === 1 ? 'spot' : 'spots'} on ${this.hike()?.route.mountain}.`,
+          t(n === 1 ? 'Booked! 1 spot on {mountain}.' : 'Booked! {n} spots on {mountain}.', {
+            n,
+            mountain: this.hike()?.route.mountain ?? '',
+          }),
         );
         this.router.navigateByUrl('/my-bookings');
       },

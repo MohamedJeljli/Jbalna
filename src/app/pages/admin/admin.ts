@@ -5,11 +5,13 @@ import { AdminService } from '../../core/admin.service';
 import { apiMessage } from '../../core/load';
 import { AdminGuide, AdminOverview } from '../../core/models';
 import { ToastService } from '../../core/toast.service';
+import { t } from '../../core/i18n/i18n';
+import { TranslatePipe } from '../../core/i18n/i18n';
 
 /** Admin space (sitemap of Objective 2): verify the guides and read the contact messages. */
 @Component({
   selector: 'app-admin',
-  imports: [RouterLink, DatePipe],
+  imports: [TranslatePipe, RouterLink, DatePipe],
   templateUrl: './admin.html',
   styleUrl: './admin.scss',
 })
@@ -50,7 +52,9 @@ export class AdminPage {
             },
         );
         this.toasts.success(
-          verified ? `${guide.name} is now a verified guide.` : `${guide.name} is back to pending.`,
+          verified
+            ? t('{name} is now a verified guide.', { name: guide.name })
+            : t('{name} is back to pending.', { name: guide.name }),
         );
       },
       error: (error) => {

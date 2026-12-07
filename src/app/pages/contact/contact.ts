@@ -4,10 +4,12 @@ import { AuthService } from '../../core/auth.service';
 import { ContactService } from '../../core/contact.service';
 import { apiMessage } from '../../core/load';
 import { ToastService } from '../../core/toast.service';
+import { marker, t } from '../../core/i18n/i18n';
+import { TranslatePipe } from '../../core/i18n/i18n';
 
 @Component({
   selector: 'app-contact',
-  imports: [ReactiveFormsModule],
+  imports: [TranslatePipe, ReactiveFormsModule],
   templateUrl: './contact.html',
   styleUrl: './contact.scss',
 })
@@ -18,11 +20,12 @@ export class Contact {
   protected readonly sending = signal(false);
   protected readonly sent = signal(false);
   protected readonly error = signal<string | null>(null);
+  // Sent in English to the team, shown translated.
   protected readonly subjects = [
-    'A question about a hike',
-    'Becoming a guide',
-    'A problem with my account',
-    'Something else',
+    marker('A question about a hike'),
+    marker('Becoming a guide'),
+    marker('A problem with my account'),
+    marker('Something else'),
   ];
 
   protected readonly form = inject(FormBuilder).nonNullable.group({
@@ -49,7 +52,7 @@ export class Contact {
       next: () => {
         this.sending.set(false);
         this.sent.set(true);
-        this.toasts.success('Message sent. We answer within two days.');
+        this.toasts.success(t('Message sent. We answer within two days.'));
       },
       error: (error) => {
         this.sending.set(false);

@@ -10,6 +10,7 @@ import { Hike, HikeFilters, LEVELS } from '../../core/models';
 import { HikePhoto } from '../../shared/hike-photo/hike-photo';
 import { Stars } from '../../shared/stars/stars';
 import { MapPoint, TrailMap } from '../../shared/trail-map/trail-map';
+import { TranslatePipe, locale, t } from '../../core/i18n/i18n';
 
 const NO_PRICE_LIMIT = 100;
 
@@ -19,7 +20,7 @@ const NO_PRICE_LIMIT = 100;
  */
 @Component({
   selector: 'app-explore',
-  imports: [ReactiveFormsModule, RouterLink, DatePipe, HikePhoto, Stars, TrailMap],
+  imports: [TranslatePipe, ReactiveFormsModule, RouterLink, DatePipe, HikePhoto, Stars, TrailMap],
   templateUrl: './explore.html',
   styleUrl: './explore.scss',
 })
@@ -112,15 +113,18 @@ function toMapPoints(hikes: Hike[]): MapPoint[] {
       lat: route.lat,
       lng: route.lng,
       title: route.title,
-      subtitle: `${route.mountain} · ${route.level}`,
+      subtitle: `${route.mountain} · ${t(route.level)}`,
       links: [],
     };
-    const day = new Date(`${hike.date}T00:00`).toLocaleDateString('en-GB', {
+    const day = new Date(`${hike.date}T00:00`).toLocaleDateString(locale, {
       weekday: 'short',
       day: 'numeric',
       month: 'short',
     });
-    point.links!.push({ label: `${day} · ${hike.priceDt} DT →`, url: `/hikes/${hike.id}` });
+    point.links!.push({
+      label: `${day} · ${t('{n} DT', { n: hike.priceDt })} →`,
+      url: `/hikes/${hike.id}`,
+    });
     byRoute.set(route.id, point);
   }
   return [...byRoute.values()];

@@ -2,44 +2,49 @@
   @if (error()) {
     <div class="state state--error">
       <p>{{ error() }}</p>
-      <button class="btn btn--outline" type="button" (click)="load()">Try again</button>
+      <button class="btn btn--outline" type="button" (click)="load()">{{ 'Try again' | t }}</button>
     </div>
   } @else if (data(); as d) {
     <header class="page-head">
-      <p class="eyebrow">Admin space</p>
-      <h1>Jbalna at a glance</h1>
+      <p class="eyebrow">{{ 'Admin space' | t }}</p>
+      <h1>{{ 'Jbalna at a glance' | t }}</h1>
     </header>
 
     <ul class="stats stats--4">
       <li class="panel stat">
-        <span class="stat__label">Hikers</span><strong>{{ d.stats.hikers }}</strong>
+        <span class="stat__label">{{ 'Hikers' | t }}</span><strong>{{ d.stats.hikers }}</strong>
       </li>
       <li class="panel stat">
-        <span class="stat__label">Guides</span><strong>{{ d.stats.guides }}</strong>
+        <span class="stat__label">{{ 'Guides' | t }}</span><strong>{{ d.stats.guides }}</strong>
       </li>
       <li class="panel stat">
-        <span class="stat__label">Waiting for verification</span
-        ><strong>{{ d.stats.pendingGuides }}</strong>
+        <span class="stat__label">{{ 'Waiting for verification' | t }}</span><strong>{{
+          d.stats.pendingGuides
+        }}</strong>
       </li>
       <li class="panel stat">
-        <span class="stat__label">Active bookings</span><strong>{{ d.stats.bookings }}</strong>
+        <span class="stat__label">{{ 'Active bookings' | t }}</span><strong>{{
+          d.stats.bookings
+        }}</strong>
       </li>
     </ul>
 
     <section class="block" aria-labelledby="guides-title">
-      <h2 id="guides-title" class="section-title">Guides</h2>
+      <h2 id="guides-title" class="section-title">{{ 'Guides' | t }}</h2>
       @if (d.guides.length) {
         <div class="table-wrap">
           <table class="table">
             <thead>
               <tr>
-                <th scope="col">Name</th>
-                <th scope="col">Email</th>
-                <th scope="col">Region</th>
-                <th scope="col">Experience</th>
-                <th scope="col">Joined</th>
-                <th scope="col">Status</th>
-                <th scope="col"><span class="sr-only">Actions</span></th>
+                <th scope="col">{{ 'Name' | t }}</th>
+                <th scope="col">{{ 'Email' | t }}</th>
+                <th scope="col">{{ 'Region' | t }}</th>
+                <th scope="col">{{ 'Experience' | t }}</th>
+                <th scope="col">{{ 'Joined' | t }}</th>
+                <th scope="col">{{ 'Status' | t }}</th>
+                <th scope="col">
+                  <span class="sr-only">{{ 'Actions' | t }}</span>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -52,13 +57,17 @@
                     <a [href]="'mailto:' + g.email">{{ g.email }}</a>
                   </td>
                   <td>{{ g.region ?? '–' }}</td>
-                  <td>{{ g.experienceYears === null ? '–' : g.experienceYears + ' years' }}</td>
+                  <td>
+                    {{
+                      g.experienceYears === null ? '–' : ('{n} years' | t: { n: g.experienceYears })
+                    }}
+                  </td>
                   <td>{{ g.joinedAt | date: 'd MMM y' }}</td>
                   <td>
                     @if (g.verified) {
-                      <span class="pill pill--ok">Verified</span>
+                      <span class="pill pill--ok">{{ 'Verified' | t }}</span>
                     } @else {
-                      <span class="pill pill--warn">Pending</span>
+                      <span class="pill pill--warn">{{ 'Pending' | t }}</span>
                     }
                   </td>
                   <td>
@@ -70,7 +79,7 @@
                       [disabled]="busy() === g.id"
                       (click)="toggleVerified(g)"
                     >
-                      {{ g.verified ? 'Remove badge' : 'Verify' }}
+                      {{ (g.verified ? 'Remove badge' : 'Verify') | t }}
                       <span class="sr-only">{{ g.name }}</span>
                     </button>
                   </td>
@@ -80,18 +89,20 @@
           </table>
         </div>
       } @else {
-        <div class="state"><p>No guide has signed up yet.</p></div>
+        <div class="state">
+          <p>{{ 'No guide has signed up yet.' | t }}</p>
+        </div>
       }
     </section>
 
     <section class="block" aria-labelledby="messages-title">
-      <h2 id="messages-title" class="section-title">Contact messages</h2>
+      <h2 id="messages-title" class="section-title">{{ 'Contact messages' | t }}</h2>
       @if (d.messages.length) {
         <ul class="messages">
           @for (m of d.messages; track m.id) {
             <li class="panel message">
               <p class="message__head">
-                <strong>{{ m.subject }}</strong>
+                <strong>{{ m.subject | t }}</strong>
                 <span>{{ m.sentAt | date: 'd MMM y' }}</span>
               </p>
               <p class="message__text">{{ m.message }}</p>
@@ -104,7 +115,7 @@
         </ul>
       } @else {
         <div class="state">
-          <p>No message yet. Messages sent from the Contact page show up here.</p>
+          <p>{{ 'No message yet. Messages sent from the Contact page show up here.' | t }}</p>
         </div>
       }
     </section>

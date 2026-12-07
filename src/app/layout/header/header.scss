@@ -30,7 +30,7 @@
   place-items: center;
   width: 44px;
   height: 44px;
-  margin-right: -10px;
+  margin-inline-end: -10px;
   padding: 0;
   background: none;
   border: 0;
@@ -99,7 +99,7 @@
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
-    margin-left: 32px;
+    margin-inline-start: 32px;
     padding-bottom: 0;
   }
 
@@ -114,7 +114,7 @@
 }
 
 .header__hello {
-  margin-right: 4px;
+  margin-inline-end: 4px;
   color: var(--forest);
   font-weight: 600;
 }

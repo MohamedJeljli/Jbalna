@@ -7,11 +7,12 @@ import { GuideService } from '../../core/guide.service';
 import { LOADING, load } from '../../core/load';
 import { HikeCard } from '../../shared/hike-card/hike-card';
 import { Stars } from '../../shared/stars/stars';
+import { TranslatePipe } from '../../core/i18n/i18n';
 
 /** Public profile of a guide: bio, languages, upcoming hikes and reviews. */
 @Component({
   selector: 'app-guide-profile',
-  imports: [RouterLink, DatePipe, HikeCard, Stars],
+  imports: [TranslatePipe, RouterLink, DatePipe, HikeCard, Stars],
   templateUrl: './guide-profile.html',
   styleUrl: './guide-profile.scss',
 })

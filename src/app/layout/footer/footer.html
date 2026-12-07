@@ -1,26 +1,27 @@
 <footer class="footer">
   <div class="container footer__row">
-    <nav class="footer__nav" aria-label="Footer">
+    <nav class="footer__nav" [attr.aria-label]="'Footer' | t">
       @for (link of links; track link.label) {
-        <a [routerLink]="link.path" [fragment]="link.fragment">{{ link.label }}</a>
+        <a [routerLink]="link.path" [fragment]="link.fragment">{{ link.label | t }}</a>
       }
     </nav>
 
-    <div class="footer__langs" role="group" aria-label="Language">
-      @for (lang of languages; track lang.code) {
+    <div class="footer__langs" role="group" [attr.aria-label]="'Language' | t">
+      @for (l of languages; track l.code) {
         <button
           type="button"
-          [disabled]="!lang.available"
-          [attr.aria-pressed]="lang.available"
-          [attr.title]="lang.available ? lang.name : lang.name + ' (coming soon)'"
+          [attr.lang]="l.code"
+          [attr.aria-pressed]="l.code === current"
+          [attr.title]="l.name"
+          (click)="choose(l.code)"
         >
-          {{ lang.code }}
+          {{ l.label }}
         </button>
       }
     </div>
   </div>
 
   <p class="container footer__note">
-    © {{ year }} Jbalna · Find your guide, conquer your mountain.
+    © {{ year }} Jbalna · {{ 'Find your guide, conquer your mountain.' | t }}
   </p>
 </footer>
