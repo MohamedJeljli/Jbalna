@@ -27,6 +27,9 @@ export interface RouteInfo {
   distanceKm: number;
   elevationM: number;
   durationHours: number;
+  /** Start of the trail, for the map; null when the guide did not give it. */
+  lat: number | null;
+  lng: number | null;
 }
 
 export interface GuideSummary {

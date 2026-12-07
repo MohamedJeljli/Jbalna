@@ -209,3 +209,42 @@ describe('rate limits', () => {
     assert.equal((await call('POST', '/community', 'karim', { body: 'Message 6' })).status, 429);
   });
 });
+
+describe('map coordinates', () => {
+  const route = {
+    title: 'Test trail',
+    mountain: 'Djebel Zaghouan',
+    region: 'Zaghouan',
+    description: 'A test route to check the coordinates of the map.',
+    level: 'Easy',
+    distanceKm: 5,
+    elevationM: 200,
+    durationHours: 2,
+  };
+
+  test('the demo hikes carry the start of their trail', async () => {
+    const { body } = await call('GET', '/hikes');
+    assert.ok(body.length > 0);
+    for (const hike of body) {
+      assert.equal(typeof hike.route.lat, 'number');
+      assert.equal(typeof hike.route.lng, 'number');
+    }
+  });
+
+  test('a route can be created with or without coordinates', async () => {
+    const withPoint = await call('POST', '/routes', 'amira', { ...route, lat: 36.35, lng: 10.11 });
+    assert.equal(withPoint.status, 201);
+    assert.equal(withPoint.body.lat, 36.35);
+    const without = await call('POST', '/routes', 'amira', { ...route, lat: null, lng: '' });
+    assert.equal(without.status, 201);
+    assert.equal(without.body.lat, null);
+  });
+
+  test('half a point or a point outside Tunisia is refused', async () => {
+    assert.equal((await call('POST', '/routes', 'amira', { ...route, lat: 36.35 })).status, 400);
+    assert.equal(
+      (await call('POST', '/routes', 'amira', { ...route, lat: 48.85, lng: 2.35 })).status,
+      400,
+    );
+  });
+});

@@ -57,6 +57,9 @@ export class GuideDashboardPage {
     elevationM: [500, [Validators.required, Validators.min(0), Validators.max(5000)]],
     durationHours: [4, [Validators.required, Validators.min(0.5), Validators.max(24)]],
     description: ['', [Validators.required, Validators.minLength(20), Validators.maxLength(2000)]],
+    // Optional start point for the map (inside Tunisia)
+    lat: [null as number | null, [Validators.min(30), Validators.max(38)]],
+    lng: [null as number | null, [Validators.min(7), Validators.max(12)]],
   });
 
   protected readonly profileForm = this.fb.group({

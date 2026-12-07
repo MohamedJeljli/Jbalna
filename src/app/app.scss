@@ -6,6 +6,8 @@
 
 main {
   flex: 1;
+  // The footer starts below the screen, so it does not jump while a lazy page loads (layout shift).
+  min-height: 100vh;
 }
 
 .skip-link {

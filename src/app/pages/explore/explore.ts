@@ -1,14 +1,15 @@
 import { DatePipe } from '@angular/common';
-import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, ParamMap, Router, RouterLink } from '@angular/router';
 import { catchError, debounceTime, map, of, switchMap } from 'rxjs';
 import { HikeService } from '../../core/hike.service';
 import { LOADING, load } from '../../core/load';
-import { HikeFilters, LEVELS } from '../../core/models';
+import { Hike, HikeFilters, LEVELS } from '../../core/models';
 import { HikePhoto } from '../../shared/hike-photo/hike-photo';
 import { Stars } from '../../shared/stars/stars';
+import { MapPoint, TrailMap } from '../../shared/trail-map/trail-map';
 
 const NO_PRICE_LIMIT = 100;
 
@@ -18,7 +19,7 @@ const NO_PRICE_LIMIT = 100;
  */
 @Component({
   selector: 'app-explore',
-  imports: [ReactiveFormsModule, RouterLink, DatePipe, HikePhoto, Stars],
+  imports: [ReactiveFormsModule, RouterLink, DatePipe, HikePhoto, Stars, TrailMap],
   templateUrl: './explore.html',
   styleUrl: './explore.scss',
 })
@@ -31,6 +32,8 @@ export class Explore {
   protected readonly noPriceLimit = NO_PRICE_LIMIT;
   protected readonly today = new Date().toISOString().slice(0, 10);
   protected readonly filtersOpen = signal(false);
+  /** The map is hidden at first, so Leaflet is only downloaded by people who open it. */
+  protected readonly showMap = signal(false);
 
   protected readonly filters = inject(FormBuilder).nonNullable.group({
     q: '',
@@ -53,6 +56,9 @@ export class Explore {
     ),
     { initialValue: LOADING },
   );
+
+  /** One pin per trail of the results, listing its dates. */
+  protected readonly mapPoints = computed(() => toMapPoints(this.results().data ?? []));
 
   constructor() {
     const destroyRef = inject(DestroyRef);
@@ -95,6 +101,29 @@ export class Explore {
   protected toggleFilters(): void {
     this.filtersOpen.update((open) => !open);
   }
+}
+
+function toMapPoints(hikes: Hike[]): MapPoint[] {
+  const byRoute = new Map<number, MapPoint>();
+  for (const hike of hikes) {
+    const { route } = hike;
+    if (route.lat === null || route.lng === null) continue;
+    const point = byRoute.get(route.id) ?? {
+      lat: route.lat,
+      lng: route.lng,
+      title: route.title,
+      subtitle: `${route.mountain} · ${route.level}`,
+      links: [],
+    };
+    const day = new Date(`${hike.date}T00:00`).toLocaleDateString('en-GB', {
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+    });
+    point.links!.push({ label: `${day} · ${hike.priceDt} DT →`, url: `/hikes/${hike.id}` });
+    byRoute.set(route.id, point);
+  }
+  return [...byRoute.values()];
 }
 
 function toFilters(params: ParamMap): HikeFilters {

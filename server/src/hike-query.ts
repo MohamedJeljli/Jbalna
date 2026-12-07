@@ -10,6 +10,7 @@ export const HIKE_SELECT = `
          h.date < CURDATE() AS isPast,
          r.id AS routeId, r.title, r.mountain, r.region, r.level, r.description,
          r.distance_km AS distanceKm, r.elevation_m AS elevationM, r.duration_hours AS durationHours,
+         r.lat, r.lng,
          g.id AS guideId, g.name AS guideName, g.verified AS guideVerified,
          COALESCE((SELECT SUM(b.spots) FROM bookings b
                    WHERE b.hike_id = h.id AND b.status = 'confirmed'), 0) AS booked,
@@ -43,6 +44,8 @@ export function toHike(row: RowDataPacket) {
       distanceKm: row['distanceKm'] as number,
       elevationM: row['elevationM'] as number,
       durationHours: row['durationHours'] as number,
+      lat: row['lat'] as number | null,
+      lng: row['lng'] as number | null,
     },
     guide: {
       id: row['guideId'] as number,

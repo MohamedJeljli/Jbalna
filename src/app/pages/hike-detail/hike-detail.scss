@@ -274,3 +274,13 @@
 .guide__langs {
   font-size: 14px;
 }
+
+.detail-map {
+  display: block;
+  height: 320px;
+
+  &--placeholder {
+    border-radius: var(--radius);
+    background: var(--line);
+  }
+}

@@ -101,6 +101,10 @@ input[type='range'] {
   margin-bottom: 16px;
 }
 
+.results__head > .btn {
+  margin-left: auto;
+}
+
 .results__title {
   font-size: 26px;
 }
@@ -220,4 +224,9 @@ input[type='range'] {
 
 .row__spots {
   font-size: 14px;
+}
+
+.results__map {
+  height: 360px;
+  margin-bottom: 20px;
 }

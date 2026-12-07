@@ -25,8 +25,8 @@ We did not use a UI library. The styles are written by hand in SCSS to match the
 ## Pages
 
 - Home (`/`): quick search and the most booked hikes of the week
-- Explore (`/explore`): search with filters (mountain, level, date, max price) and sorting. The filters are saved in the URL so a search can be shared.
-- Hike details (`/hikes/:id`): information about the hike, the guide, and the booking card (date, number of spots, total price)
+- Explore (`/explore`): search with filters (mountain, level, date, max price) and sorting. The filters are saved in the URL so a search can be shared. "Show map" puts the results on a map, one pin per trail.
+- Hike details (`/hikes/:id`): information about the hike, the guide, the booking card (date, number of spots, total price) and a map of where the trail starts
 - Guides (`/guides`) and guide profile (`/guides/:id`): list of guides with a language filter, then bio, upcoming hikes and reviews
 - Sign up and log in (`/signup`, `/login`): the user picks a role, hiker or guide
 - My bookings (`/my-bookings`, hikers only): upcoming bookings with cancel, past hikes with "Leave a review"
@@ -118,6 +118,7 @@ npm run lint
 ## Security and performance
 
 - Login is limited to 10 tries per account every 15 minutes, and community posts to 5 per minute (`server/src/rate-limit.ts`).
+- The maps use Leaflet with OpenStreetMap tiles. Leaflet and its CSS are downloaded only when a map is shown (button on Explore, `@defer (on viewport)` on the hike page), so the other pages stay light.
 - The API compresses its answers with gzip, which divides the size of the JS bundle by about 4.
 - Lighthouse mobile, performance: home 66 → 96, explore 65 → 86 (accessibility, best practices and SEO: 100).
 
@@ -148,7 +149,7 @@ server/src/db/     the SQL schema and the script that fills the database
 | PATCH | `/api/hikes/:id/cancel` | guide (owner) | cancel the hike and its bookings |
 | GET | `/api/hikes/:id/participants` | guide | hikers booked on the hike |
 | GET | `/api/routes/mine` | guide | my routes |
-| POST | `/api/routes` | guide | create a route |
+| POST | `/api/routes` | guide | create a route (optional `lat`, `lng`: start of the trail, for the map) |
 | GET | `/api/guides` | everyone | list of guides |
 | GET | `/api/guides/:id` | everyone | guide profile |
 | GET | `/api/guides/me/dashboard` | guide | data for the dashboard |
@@ -167,6 +168,5 @@ server/src/db/     the SQL schema and the script that fills the database
 ## What is left to do
 
 - Admin: manage hiker accounts (block, delete)
-- Map of the trails with Leaflet
 - French and Arabic versions (the switch is already in the footer)
 - Favourites and messages between hikers and guides

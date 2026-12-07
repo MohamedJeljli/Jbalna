@@ -28,6 +28,9 @@ CREATE TABLE routes (
   distance_km    DECIMAL(4,1) UNSIGNED NOT NULL,
   elevation_m    SMALLINT UNSIGNED NOT NULL,
   duration_hours DECIMAL(3,1) UNSIGNED NOT NULL,
+  -- Start of the trail, for the map (optional: routes without it are not on the map)
+  lat            DECIMAL(8,5) NULL,
+  lng            DECIMAL(8,5) NULL,
   created_at     TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (guide_id) REFERENCES users(id) ON DELETE CASCADE
 );

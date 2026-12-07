@@ -107,6 +107,14 @@
             Hikes
           }
         </h2>
+        <button
+          class="btn btn--outline btn--small"
+          type="button"
+          (click)="showMap.set(!showMap())"
+          [attr.aria-pressed]="showMap()"
+        >
+          {{ showMap() ? 'Hide map' : 'Show map' }}
+        </button>
         <div class="results__sort" [formGroup]="filters">
           <label for="f-sort">Sort by</label>
           <select id="f-sort" class="input" formControlName="sort">
@@ -117,6 +125,10 @@
           </select>
         </div>
       </div>
+
+      @if (showMap()) {
+        <app-trail-map class="results__map" [points]="mapPoints()" label="Map of the hikes" />
+      }
 
       <!-- 3. Result cards -->
       @if (state.loading) {

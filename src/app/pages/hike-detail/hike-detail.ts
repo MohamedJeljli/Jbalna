@@ -11,13 +11,14 @@ import { photosOf } from '../../core/photos';
 import { ToastService } from '../../core/toast.service';
 import { MountainArt } from '../../shared/mountain-art/mountain-art';
 import { Stars } from '../../shared/stars/stars';
+import { MapPoint, TrailMap } from '../../shared/trail-map/trail-map';
 
 const MAX_SPOTS_PER_BOOKING = 10;
 
 /** Hike page (wireframe 3/5): facts, description, meeting point, guide card and booking card. */
 @Component({
   selector: 'app-hike-detail',
-  imports: [RouterLink, DatePipe, MountainArt, Stars],
+  imports: [RouterLink, DatePipe, MountainArt, Stars, TrailMap],
   templateUrl: './hike-detail.html',
   styleUrl: './hike-detail.scss',
 })
@@ -65,6 +66,13 @@ export class HikeDetailPage {
   protected readonly booking = signal(false);
 
   protected readonly user = this.auth.user;
+  /** The start of the trail on the map, when the guide gave its coordinates. */
+  protected readonly mapPoints = computed<MapPoint[]>(() => {
+    const route = this.hike()?.route;
+    if (!route || route.lat === null || route.lng === null) return [];
+    return [{ lat: route.lat, lng: route.lng, title: route.title, subtitle: route.mountain }];
+  });
+
   protected readonly languages = computed(() => this.hike()?.guide.languages ?? '');
 
   protected changeSpots(delta: number): void {

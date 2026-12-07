@@ -1,0 +1,46 @@
+app-trail-map {
+  display: block;
+}
+
+.trail-map {
+  height: 100%;
+  min-height: 280px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  isolation: isolate; // keep Leaflet's layers under the sticky header
+  font-family: var(--font-body);
+}
+
+.trail-map__pin {
+  border: 3px solid var(--paper);
+  border-radius: 50%;
+  background: var(--terracotta);
+  box-shadow: 0 2px 6px rgb(23 38 31 / 40%);
+
+  &:focus-visible {
+    outline: 3px solid var(--ochre);
+    outline-offset: 2px;
+  }
+}
+
+.trail-map .leaflet-popup-content {
+  margin: 12px 14px;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--forest);
+
+  ul {
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li + li {
+    margin-top: 4px;
+  }
+
+  a {
+    color: var(--terracotta-dark);
+    font-weight: 600;
+  }
+}

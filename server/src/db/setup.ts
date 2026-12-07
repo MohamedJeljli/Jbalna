@@ -61,6 +61,8 @@ const routes = [
     km: 11,
     elevation: 750,
     hours: 5,
+    lat: 36.3518,
+    lng: 10.1117,
     description:
       'From the Water Temple, a steady climb through pines and rock to the summit ridge (1,295 m), with views over the plains to the Gulf of Tunis. We come back down by the old shepherds’ path.',
   },
@@ -74,6 +76,8 @@ const routes = [
     km: 12,
     elevation: 650,
     hours: 6,
+    lat: 36.6071,
+    lng: 10.3367,
     description:
       'A rocky, airy ridge walk 30 km from Tunis. Some easy scrambling with hands on the rock, then a long descent past the old lead mines. Good shoes and a head for heights needed.',
   },
@@ -87,6 +91,8 @@ const routes = [
     km: 7,
     elevation: 300,
     hours: 3,
+    lat: 36.0596,
+    lng: 9.6085,
     description:
       'A gentle walk across the Bargou plateau, between Aleppo pines and wheat fields, ending at a viewpoint over the Siliana valley. Perfect for a first hike or for families.',
   },
@@ -100,6 +106,8 @@ const routes = [
     km: 9,
     elevation: 500,
     hours: 4,
+    lat: 35.9367,
+    lng: 9.5497,
     description:
       'Into the protected maple and oak forest of Djebel Serj, one of the most unusual woods of Tunisia, up to a cool spring where we have lunch in the shade.',
   },
@@ -113,6 +121,8 @@ const routes = [
     km: 6,
     elevation: 250,
     hours: 3,
+    lat: 36.596, // foothills, a little south-west of the summit (approximate)
+    lng: 10.324,
     description:
       'A family walk at the foot of Djebel Ressas, through olive groves and pines, with the rocky ridge above us the whole way. No scrambling, just a good path and a picnic with a view.',
   },
@@ -240,8 +250,8 @@ async function main() {
   for (const r of routes) {
     await insert(
       r.key,
-      `INSERT INTO routes (guide_id, title, mountain, region, description, level, distance_km, elevation_m, duration_hours)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO routes (guide_id, title, mountain, region, description, level, distance_km, elevation_m, duration_hours, lat, lng)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         id(r.guide),
         r.title,
@@ -252,6 +262,8 @@ async function main() {
         r.km,
         r.elevation,
         r.hours,
+        r.lat,
+        r.lng,
       ],
     );
   }

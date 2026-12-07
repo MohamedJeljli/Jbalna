@@ -1,7 +1,8 @@
 <div class="container page">
   @let s = state();
   @if (s.loading) {
-    <div class="skeleton" aria-busy="true" style="min-height: 420px"></div>
+    <!-- As tall as the screen, so the footer does not jump up and down while the hike loads -->
+    <div class="skeleton" aria-busy="true" style="min-height: 100vh"></div>
   } @else if (s.error) {
     <div class="state state--error">
       <p>{{ s.error }}</p>
@@ -25,6 +26,7 @@
           <figure class="gallery">
             <img
               class="gallery__main"
+              fetchpriority="high"
               [src]="p.src"
               [alt]="p.alt"
               [style.object-position]="p.focus"
@@ -98,17 +100,52 @@
           <div>
             <h2 class="block__title">Meeting point</h2>
             <p>{{ h.meetingPoint }}</p>
-            <a
-              class="link-arrow"
-              target="_blank"
-              rel="noopener"
-              [href]="
-                'https://www.openstreetmap.org/search?query=' + h.route.mountain + ', Tunisia'
-              "
-              >Open the area on OpenStreetMap →</a
-            >
+            @if (h.route.lat !== null && h.route.lng !== null) {
+              <a
+                class="link-arrow"
+                target="_blank"
+                rel="noopener"
+                [href]="
+                  'https://www.openstreetmap.org/?mlat=' +
+                  h.route.lat +
+                  '&mlon=' +
+                  h.route.lng +
+                  '#map=14/' +
+                  h.route.lat +
+                  '/' +
+                  h.route.lng
+                "
+                >Open the trail on OpenStreetMap →</a
+              >
+            } @else {
+              <a
+                class="link-arrow"
+                target="_blank"
+                rel="noopener"
+                [href]="
+                  'https://www.openstreetmap.org/search?query=' + h.route.mountain + ', Tunisia'
+                "
+                >Open the area on OpenStreetMap →</a
+              >
+            }
           </div>
         </section>
+
+        @if (mapPoints().length) {
+          <section class="block" aria-labelledby="map-title">
+            <h2 id="map-title" class="block__title">Where is it?</h2>
+            <!-- The map (and Leaflet) load only when this part of the page scrolls into view. -->
+            @defer (on viewport) {
+              <app-trail-map
+                class="detail-map"
+                [points]="mapPoints()"
+                [label]="'Map of ' + h.route.title"
+              />
+            } @placeholder {
+              <div class="detail-map detail-map--placeholder"></div>
+            }
+          </section>
+        }
       </article>
 
       <aside class="side">
