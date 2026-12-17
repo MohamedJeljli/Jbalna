@@ -58,7 +58,7 @@ export class MyBookings {
     this.service.cancel(booking.id).subscribe({
       next: () => {
         this.busy.set(null);
-        this.toasts.success(t('Booking cancelled. Your guide has been told.'));
+        this.toasts.success(t('Booking cancelled.'));
         this.bookings.update((list) =>
           (list ?? []).map((b) =>
             b.id === booking.id ? { ...b, status: 'cancelled' as const } : b,

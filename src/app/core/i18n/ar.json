@@ -345,7 +345,7 @@
   "A few words, please (at least 5 characters).": "بضع كلمات من فضلك (5 أحرف على الأقل).",
   "Send review": "إرسال الرأي",
   "Cancel your booking on {mountain}?": "إلغاء حجزك في {mountain}؟",
-  "Booking cancelled. Your guide has been told.": "تم إلغاء الحجز. تم إعلام مرشدك.",
+  "Booking cancelled.": "تم إلغاء الحجز.",
   "Thank you! Your review helps {name}.": "شكرًا! رأيك يساعد {name}.",
   "Error 404": "خطأ 404",
   "This trail does not exist.": "هذا المسلك غير موجود.",
